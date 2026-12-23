@@ -82,6 +82,8 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **Phone means a real 375 px.** Headless Chrome never gets narrower than 500 px, even when asked for 375. To measure at 375, open the page inside a 375 px wide `iframe` on a helper page, or use device emulation through the Chrome debugging protocol.
 - **Prove the width:** with every screen check, state the `window.innerWidth` the page itself read. Without that number the check does not count.
 - **Look at the screenshot.** Text that touches an edge, is cut off or overlaps only shows in the image.
+- **Open the screenshot by the path the command printed.** Have the command that takes the screenshot print the absolute path of the file, and pass that exact path to the image tool. Never build the path from the scratch folder your prompt names: the terminal's temporary folder is a different one.
+- **Open one screenshot first.** When it opens, open the others. If a tool fails twice with the same error, stop and block the card with a reason that starts with `Operating model gap:` followed by the error.
 - **A screenshot is for the checker to look at, not something to hand over.** Agents cannot upload an image to a PR or attach a file to a card. For every screen checked, write: the width read, the page state, and what is visible. Whoever reviews takes and looks at their own screenshots.
 
 ## Check before you claim
