@@ -85,6 +85,8 @@ class PortabilityTest(unittest.TestCase):
             folder = self.box.home / "profiles" / agent["name"]
             soul = (folder / "SOUL.md").read_text(encoding="utf-8")
             self.assertNotIn("{{", soul, f"{agent['name']}: a mark was left in the persona")
+            self.assertNotIn("<!--", soul, f"{agent['name']}: the note for people reached the agent")
+            self.assertTrue(soul.startswith("# Who you are"), f"{agent['name']}: persona does not start at its title")
             self.assertIn(self.box.clone.resolve().as_posix(), soul, f"{agent['name']}: persona without the clone path")
             meta = (folder / "profile.yaml").read_text(encoding="utf-8")
             self.assertEqual(meta.count(f"display_name: {agent['display']}"), 1)

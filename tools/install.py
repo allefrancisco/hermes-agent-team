@@ -16,6 +16,7 @@ Running it again is safe: it reapplies what is in this folder.
 Exit 0: everything applied. Exit 1: a step failed, listed on screen.
 """
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -50,6 +51,8 @@ def profile_dir(name):
 
 
 def render(text):
+    # Notes for people (such as where the agent's name comes from) stay out of the agent's prompt.
+    text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.DOTALL)
     return (text.replace("{{OPERATING_MODEL}}", ROOT.as_posix())
                 .replace("{{PYTHON}}", Path(sys.executable).as_posix()))
 

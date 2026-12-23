@@ -27,7 +27,7 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 |---|---|
 | `rules.md` | The rules of the cycle, read by every agent |
 | `agents/team.json` | The team: identifier, display name, model and description |
-| `agents/<name>/persona.md` | How the agent works. `install.py` replaces the marks `{{OPERATING_MODEL}}` and `{{PYTHON}}` |
+| `agents/<name>/persona.md` | How the agent works. `install.py` replaces the marks `{{OPERATING_MODEL}}` and `{{PYTHON}}`, and removes the comment at the top, which tells people where the agent's name comes from |
 | `agents/<name>/avatar.png` | The agent's icon |
 | `templates/` | The section that goes into each project's `AGENTS.md` |
 | `tools/` | Python scripts, standard library only, for Windows, Linux and macOS |
