@@ -36,6 +36,7 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 
 ## Rules of this folder
 
+- **Hermes first.** Use what Hermes already provides: the app, projects, the board, the agents' chats and messages. Add a script, a rule or a step only to cover a gap Hermes leaves, and name the gap. Propose the smallest change that solves the request.
 - **English.** Every file in this folder is written in English: documents, personas, comments and script messages. The owner may write in another language; the repository does not. The agents answer each owner in the owner's language, as `rules.md` says.
 - **Public.** The repository is open: no file carries a private name, a machine path, a secret or a project name. `doctor` checks the paths and the names listed in `.local/names.txt`, which stays outside git.
 - **Three systems.** A new script is Python with no dependency. Build paths with `pathlib`, and find programs through the PATH.
