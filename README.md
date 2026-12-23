@@ -51,14 +51,34 @@ Works on Windows, Linux and macOS.
 
 Running `install.py` again is safe: it reapplies the personas, names, icons, models, command blocks and context compression from this folder. Run it again after a `git pull` or after moving the folder.
 
-## Use: the first project
+## Day to day
 
-1. In the app, create a project: give it a name, attach a new folder and, under "Share with agents", check **Jobs** and **Bernstein**.
-2. Open a chat with Jobs inside the project and tell him the idea.
-3. When he finishes, send Bernstein the sentence he gives you.
-4. Follow along in Bernstein's chat and on the Kanban page. He calls you when it is your turn.
+### Where each thing happens
+
+| I want to... | where |
+|---|---|
+| Start a project | A chat with Jobs, inside the project created in the app |
+| Follow, decide, ask for a change | Bernstein's permanent chat |
+| See who is doing what | The app's Kanban page, on the board named after the project |
+| Pick up the work on another machine | The project's open issues on GitHub, with their comments |
+| Change a rule, a persona or a script of the team | A session in this folder. Only the guardian writes here |
+
+### A project, from idea to delivery
+
+1. **New project.** In the app, create a project: give it a name, attach a new folder and, under "Share with agents", check **Jobs** and **Bernstein**. Open a chat with Jobs inside the project and tell him the idea. He writes the plan, waits for your ok and creates the repository, the `main` and `dev` branches and the board.
+2. **Map.** Send Bernstein the sentence Jobs gives you. He builds the map, Socrates critiques it, and Bernstein brings you both. Approve or ask for changes, in his chat.
+3. **Execution.** The team works on `dev` by itself: it implements, reviews and merges. You do nothing until Bernstein calls you.
+4. **A decision is needed.** When a card stops waiting for you, Bernstein asks in his chat. Answer there; he writes it on the card and on the issue.
+5. **Delivery.** Bernstein calls you with the link to the PR from `dev` to `main`, how to test it and the validation summary. Test it and merge on GitHub. The card completes by itself within 2 minutes.
 
 The agents talk to you in the language you write in.
+
+### When something does not move
+
+- **A card in Blocked:** ask Bernstein what is missing. Blocked almost always means waiting for someone, not an error.
+- **`Operating model gap:`** Bernstein tells Hammurabi. If a rule has to change, open a session in this folder.
+- **Merged, and the card did not complete within 5 minutes:** check that the routine "Sync merges with the board" exists, with `hermes cron list`.
+- **After a `git pull` of this folder:** run `python tools/install.py` again.
 
 ## Adapt
 
