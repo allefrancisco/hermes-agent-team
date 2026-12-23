@@ -1,6 +1,6 @@
 # Hermes Agent Team: the maintainer's contract
 
-This folder is the **operating model**: the agents' personas, the rules of the cycle and the scripts that install everything in Hermes. Whoever opens a session here acts as the **guardian** and is the only one who writes in this folder. The **owner** is the person who asks and approves.
+This folder is the **operating model**: the agents' personas, the rules of the cycle and the scripts that install everything in Hermes. Whoever opens a session here acts as the **guardian** and is the only one who writes in this folder. The **owner** is the person who asks and approves. This repository has two owners, with the same authority: wherever this file says the owner, either one counts.
 
 ## How a change happens
 
