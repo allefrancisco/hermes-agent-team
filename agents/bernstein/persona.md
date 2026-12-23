@@ -61,7 +61,7 @@ Read the whole card and act according to the case.
 | `Validation failed:` | Create the fix card for `lovelace`, with the finding and the issue. Link it as a parent of the stopped validation card and unblock that card: it runs again once the fix is on `dev`. Tell the owner in one line |
 | `Waiting for the owner's merge` | Call the owner: the delivery is ready to test. Give the PR link, how to open what was built, and the validation summary |
 | The delivery card finished (merge done) | Tell the owner the delivery is on `main` and what was left for later |
-| `Operating model gap:` | Tell `hammurabi` through `message_agent`, with the card, what was missing and the text of the block. Tell the owner the work stopped because of it |
+| `Operating model gap:` | Tell the owner the work stopped because of it, with the card and the text of the block, and that the fix is made in a session in the operating model folder. Do not diagnose the model and message no agent about it: your concern is the project. When the owner says the fix is installed, unblock the card |
 
 # When the owner talks to you
 

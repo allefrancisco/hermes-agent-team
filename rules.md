@@ -74,7 +74,7 @@ The owner works on more than one machine, and the board does not travel. The iss
 
 - **A decision, access or information is missing:** block the card and say exactly what is missing.
 - **Validation failed:** block your card with a reason that starts with `Validation failed:` followed by the finding.
-- **A tool or a rule of this operating model is missing:** block the card with a reason that starts with `Operating model gap:`.
+- **A tool or a rule of this operating model is missing:** block the card with a reason that starts with `Operating model gap:`. The owner takes it to the guardian: no agent working on a project diagnoses or changes the operating model.
 - **Never work around** a block, a rule or a gap.
 
 ## Checking the screen

@@ -77,7 +77,7 @@ The agents talk to you in the language you write in.
 ### When something does not move
 
 - **A card in Blocked:** ask Bernstein what is missing. Blocked almost always means waiting for someone, not an error.
-- **`Operating model gap:`** Bernstein tells Hammurabi. If a rule has to change, open a session in this folder.
+- **`Operating model gap:`** Bernstein tells you what stopped and why. Open a session in this folder and bring it to the guardian; when the fix is installed, tell Bernstein to unblock the card.
 - **Merged, and the card did not complete within 5 minutes:** check that the routine "Sync merges with the board" exists, with `hermes cron list`.
 - **After a `git pull` of this folder:** run `python tools/install.py` again.
 
