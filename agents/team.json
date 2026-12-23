@@ -1,63 +1,63 @@
 [
   {
-    "name": "paula",
-    "display": "Paula",
+    "name": "jobs",
+    "display": "Jobs",
     "model": "claude-opus-5-5",
-    "description": "Produto: entrevista você, escreve o plano com critérios de aceite e prepara o projeto. Não implementa."
+    "description": "Product: interviews you, writes the plan with acceptance criteria and prepares the project. Does not implement."
   },
   {
-    "name": "otavio",
-    "display": "Otávio",
+    "name": "bernstein",
+    "display": "Bernstein",
     "model": "claude-fable-5-2",
-    "description": "Orquestração: monta o mapa, acompanha o time e fala com você. Não implementa nem revisa."
+    "description": "Orchestration: builds the map, follows the team and talks to you. Does not implement or review."
   },
   {
-    "name": "caio",
-    "display": "Caio",
+    "name": "socrates",
+    "display": "Socrates",
     "model": "claude-fable-5-2",
-    "description": "Contraditório: ataca o mapa antes de o trabalho começar, com achados e veredito."
+    "description": "Contrarian: attacks the map before work starts, with findings and a verdict."
   },
   {
-    "name": "alice",
-    "display": "Alice",
+    "name": "wright",
+    "display": "Wright",
     "model": "claude-fable-5-2",
-    "description": "Arquitetura: decide a estrutura e o modelo de dados antes da implementação."
+    "description": "Architecture: decides the structure and the data model before implementation."
   },
   {
-    "name": "igor",
-    "display": "Igor",
+    "name": "lovelace",
+    "display": "Lovelace",
     "model": "claude-sonnet-5-5",
-    "description": "Implementação: resolve um cartão em branch própria, confere e abre a PR para dev."
+    "description": "Implementation: solves one card on its own branch, checks it and opens the PR to dev."
   },
   {
-    "name": "rita",
-    "display": "Rita",
+    "name": "deming",
+    "display": "Deming",
     "model": "claude-opus-5-5",
-    "description": "Revisão: confere a PR, faz o merge em dev e valida a entrega inteira.",
+    "description": "Review: checks the PR, merges into dev and validates the whole delivery.",
     "merges_dev": true
   },
   {
-    "name": "diana",
-    "display": "Diana",
+    "name": "eames",
+    "display": "Eames",
     "model": "claude-sonnet-5-5",
-    "description": "Design: valida o que a pessoa vê na tela, no celular e no desktop."
+    "description": "Design: validates what the person sees on screen, on phone and desktop."
   },
   {
-    "name": "sofia",
-    "display": "Sofia",
+    "name": "turing",
+    "display": "Turing",
     "model": "claude-opus-5-5",
-    "description": "Segurança: valida dados, permissões, dependências e rede."
+    "description": "Security: validates data, permissions, dependencies and network."
   },
   {
-    "name": "enzo",
-    "display": "Enzo",
+    "name": "gutenberg",
+    "display": "Gutenberg",
     "model": "claude-sonnet-5-5",
-    "description": "Entrega: abre a PR para a main e cuida de publicação."
+    "description": "Delivery: opens the PR to main and handles publishing."
   },
   {
-    "name": "gabriel",
-    "display": "Gabriel",
+    "name": "hammurabi",
+    "display": "Hammurabi",
     "model": "claude-opus-5-5",
-    "description": "Guardião: cuida do modelo de operação."
+    "description": "Guardian: maintains the operating model."
   }
 ]

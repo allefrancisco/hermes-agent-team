@@ -1,86 +1,94 @@
-# Operação: um time de agentes para o Hermes
+# Hermes Agent Team
 
-Um modelo de operação para trabalhar com um time de agentes de IA no [Hermes Agent](https://hermes-agent.nousresearch.com/docs): dez agentes com função definida, um ciclo de trabalho do pedido até a entrega, e as poucas regras que faltam ao Hermes para isso andar sozinho.
+An operating model for working with a team of AI agents in [Hermes Agent](https://hermes-agent.nousresearch.com/docs): ten agents with defined roles, a work cycle from the request to the delivery, and the few rules Hermes leaves out for that to run on its own.
 
-Você conversa com dois agentes. Os outros trabalham pelo quadro kanban, e você só é chamado quando a decisão é sua.
+You talk to two agents. The others work through the kanban board, and you are called only when the decision is yours.
 
-## O time
+## The team
 
-| agente | função |
+| agent | role |
 |---|---|
-| **Paula** | Produto: entrevista você, escreve o plano e prepara o projeto |
-| **Otávio** | Orquestração: monta o mapa, acompanha o time e fala com você |
-| **Caio** | Contraditório: ataca o mapa antes de o trabalho começar |
-| **Alice** | Arquitetura: decide a estrutura antes da implementação |
-| **Igor** | Implementação: resolve um cartão e abre a PR |
-| **Rita** | Revisão: confere a PR, faz o merge em `dev` e valida a entrega |
-| **Diana** | Design: valida o que a pessoa vê na tela |
-| **Sofia** | Segurança: valida dados, permissões, dependências e rede |
-| **Enzo** | Entrega: abre a PR para a `main` e cuida de publicação |
-| **Gabriel** | Guardião: cuida deste modelo de operação |
+| **Jobs** | Product: interviews you, writes the plan and prepares the project |
+| **Bernstein** | Orchestration: builds the map, follows the team and talks to you |
+| **Socrates** | Contrarian: attacks the map before work starts |
+| **Wright** | Architecture: decides the structure before implementation |
+| **Lovelace** | Implementation: solves one card and opens the PR |
+| **Deming** | Review: checks the PR, merges into `dev` and validates the delivery |
+| **Eames** | Design: validates what the person sees on screen |
+| **Turing** | Security: validates data, permissions, dependencies and network |
+| **Gutenberg** | Delivery: opens the PR to `main` and handles publishing |
+| **Hammurabi** | Guardian: maintains this operating model |
 
-## O ciclo
+## The cycle
 
-1. **Nascimento.** Você cria o projeto no app e conta a ideia à Paula. Ela escreve o plano com critérios de aceite e cria o repositório, com `main` e `dev`, e o quadro.
-2. **Mapa.** Você pede o mapa ao Otávio. Ele cria as issues, e o Caio critica o mapa.
-3. **Seu ok.** O Otávio traz a crítica. Você aprova ou pede ajuste, na conversa.
-4. **Execução.** O Igor implementa cada parte e abre a PR contra `dev`. A Rita revisa e faz o merge em `dev`.
-5. **Validação.** Com tudo em `dev`, Rita, Diana e Sofia conferem a entrega inteira.
-6. **Entrega.** O Enzo abre a PR de `dev` para `main`, e o Otávio chama você para testar e fazer o merge.
+1. **Birth.** You create the project in the app and tell Jobs the idea. He writes the plan with acceptance criteria and creates the repository, with `main` and `dev`, and the board.
+2. **Map.** You ask Bernstein for the map. He creates the issues, and Socrates critiques the map.
+3. **Your ok.** Bernstein brings you the critique. You approve or ask for changes, in the chat.
+4. **Execution.** Lovelace implements each part and opens the PR against `dev`. Deming reviews and merges into `dev`.
+5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery.
+6. **Delivery.** Gutenberg opens the PR from `dev` to `main`, and Bernstein calls you to test and merge.
 
-A `main` é sua: nenhum agente faz merge nela. A `dev` é do time. As regras completas estão em [`rules.md`](rules.md).
+`main` is yours: no agent merges into it. `dev` belongs to the team. The full rules are in [`rules.md`](rules.md).
 
-## Instalar
+Every card starts from a clean context: Hermes opens a new session each time an agent picks up a card. Only Jobs and Bernstein keep a long-running chat, because they are the ones you talk to.
 
-Funciona em Windows, Linux e macOS.
+## Install
 
-**Você precisa ter:**
+Works on Windows, Linux and macOS.
 
-- O [Hermes Agent](https://hermes-agent.nousresearch.com/docs) instalado, com o app desktop, e a sua conta de modelos configurada no agente padrão.
-- [Git](https://git-scm.com) e a [CLI do GitHub](https://cli.github.com), com `gh auth login` feito.
-- Python 3.9 ou mais novo.
+**You need:**
 
-**Passos:**
+- [Hermes Agent](https://hermes-agent.nousresearch.com/docs) installed, with the desktop app, and your model account configured on the default agent.
+- [Git](https://git-scm.com) and the [GitHub CLI](https://cli.github.com), with `gh auth login` done.
+- Python 3.9 or newer.
 
-1. Clone este repositório numa pasta que vai ficar no lugar: os agentes guardam o caminho dela.
-2. Na pasta, rode `python tools/install.py`. No macOS e no Linux o comando costuma ser `python3`.
-3. No app do Hermes, ligue o plugin **Kanban** para o Desktop, se ele ainda não aparece no menu.
-4. Feche e abra o app. Os dez agentes aparecem na lista, com nome, ícone e descrição.
+**Steps:**
 
-Rodar o `install.py` de novo é seguro: ele reaplica as personas, os nomes, os ícones, os modelos e as travas que estão nesta pasta. Rode de novo depois de um `git pull` ou se mudar a pasta de lugar.
+1. Clone this repository into a folder that will stay where it is: the agents store its path.
+2. In the folder, run `python tools/install.py`. On macOS and Linux the command is usually `python3`.
+3. In the Hermes app, turn on the **Kanban** plugin for Desktop, if it is not in the menu yet.
+4. Close and reopen the app. The ten agents show up in the list, with name, icon and description.
 
-## Usar: o primeiro projeto
+Running `install.py` again is safe: it reapplies the personas, names, icons, models, command blocks and context compression from this folder. Run it again after a `git pull` or after moving the folder.
 
-1. No app, crie um projeto: dê o nome, anexe uma pasta nova e, em "Share with agents", marque **Paula** e **Otávio**.
-2. Abra uma conversa da Paula dentro do projeto e conte a ideia.
-3. Quando ela terminar, mande ao Otávio a frase que ela indicar.
-4. Acompanhe pela conversa do Otávio e pela página Kanban. Ele chama você quando for a sua vez.
+## Use: the first project
 
-## Adaptar
+1. In the app, create a project: give it a name, attach a new folder and, under "Share with agents", check **Jobs** and **Bernstein**.
+2. Open a chat with Jobs inside the project and tell him the idea.
+3. When he finishes, send Bernstein the sentence he gives you.
+4. Follow along in Bernstein's chat and on the Kanban page. He calls you when it is your turn.
 
-- **Modelos, nomes e descrições:** [`agents/team.json`](agents/team.json). Os modelos de fábrica são da Anthropic; troque pelos que a sua conta oferece.
-- **Como cada agente trabalha:** `agents/<nome>/persona.md`.
-- **Ícones:** `agents/<nome>/avatar.png`, PNG quadrado.
-- **Regras do ciclo:** [`rules.md`](rules.md).
+The agents talk to you in the language you write in.
 
-Depois de mudar, rode `python tools/doctor.py` e `python tools/install.py`.
+## Adapt
 
-## O que não viaja entre máquinas
+- **Models, names and descriptions:** [`agents/team.json`](agents/team.json). The stock models are Anthropic's; replace them with the ones your account offers.
+- **How each agent works:** `agents/<name>/persona.md`.
+- **Icons:** `agents/<name>/avatar.png`, a square PNG.
+- **Rules of the cycle:** [`rules.md`](rules.md).
 
-| o que | onde fica | como recuperar |
+After a change, run `python tools/doctor.py` and `python tools/install.py`.
+
+## What does not travel between machines
+
+| what | where it lives | how to recover |
 |---|---|---|
-| Quadros e cartões | No Hermes de cada máquina | As issues do GitHub espelham cada mudança de estado |
-| Conversas com os agentes | No Hermes de cada máquina | Não se recuperam |
-| Lista de projetos do app | No Hermes de cada máquina | Recrie o projeto pela tela, apontando para o clone |
-| Skills e plugins dos agentes | Copiados do agente padrão da máquina | Vêm do padrão de cada máquina |
+| Boards and cards | In the Hermes of each machine | The GitHub issues mirror every state change |
+| Chats with the agents | In the Hermes of each machine | They cannot be recovered |
+| The app's project list | In the Hermes of each machine | Recreate the project in the app, pointing to the clone |
+| The agents' skills and plugins | Copied from the machine's default agent | They come from each machine's default |
 
-## Limites conhecidos
+## Known limits
 
-- **A trava de merge é de comando.** Os comandos de merge e de envio à `main` estão barrados em cada agente, mas um merge escondido dentro de um script escapa. A trava completa é a proteção de branch do GitHub.
-- **Só GitHub.** O espelho nas issues e os scripts usam a CLI do GitHub.
-- **Dois recursos usam arquivos internos do Hermes,** sem comando oficial: o nome exibido e o ícone do agente. Uma atualização do Hermes pode pedir ajuste no `install.py`.
-- **Estado dos testes:** veja [`AGENTS.md`](AGENTS.md), seção "O que está provado".
+- **The merge block is a command block.** The commands that merge and that push to `main` are blocked in every agent, but a merge hidden inside a script gets through. The complete block is GitHub branch protection.
+- **GitHub only.** The issue mirror and the scripts use the GitHub CLI.
+- **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
+- **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".
 
-## Para quem mantém
+## For maintainers
 
-O contrato de quem muda esta pasta está em [`AGENTS.md`](AGENTS.md).
+The contract for whoever changes this folder is in [`AGENTS.md`](AGENTS.md).
+
+## License
+
+[MIT](LICENSE).

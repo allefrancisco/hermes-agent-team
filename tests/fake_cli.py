@@ -1,10 +1,10 @@
-"""Programas de mentira para os testes: imitam o hermes e o gh.
+"""Fake programs for the tests: they imitate hermes and gh.
 
-Os testes poem dois atalhos no PATH, `hermes` e `gh`, que chamam este arquivo.
-Assim os scripts de tools/ rodam de verdade, em qualquer sistema, sem o Hermes
-instalado e sem tocar no GitHub. O estado fica num arquivo JSON (FAKE_STATE).
-So imita os comandos que os scripts usam: comando novo num script pede a
-imitacao dele aqui.
+The tests put two shims on the PATH, `hermes` and `gh`, that call this file.
+That way the scripts in tools/ run for real, on any system, without Hermes
+installed and without touching GitHub. The state lives in a JSON file
+(FAKE_STATE). Only the commands the scripts use are imitated: a new command in
+a script needs its imitation here.
 """
 
 import json
@@ -28,7 +28,7 @@ def option(args, flag):
 
 
 def unknown(program, args):
-    print(f"{program}: comando nao imitado: {' '.join(args)}", file=sys.stderr)
+    print(f"{program}: command not imitated: {' '.join(args)}", file=sys.stderr)
     return 2
 
 
@@ -38,7 +38,7 @@ def hermes(args, state):
     if args[:1] == ["-p"]:
         profile, args = args[1], args[2:]
     if args == ["--version"]:
-        print("Hermes de teste")
+        print("Fake Hermes")
         return 0
     if args[:2] == ["profile", "show"]:
         folder = home if args[2] == "default" else home / "profiles" / args[2]
@@ -93,7 +93,7 @@ def hermes(args, state):
 
 def gh(args, state):
     if args == ["--version"]:
-        print("gh de teste")
+        print("Fake gh")
         return 0
     if args[:2] == ["pr", "view"]:
         pr = state["prs"].get(args[2])

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Conclui os cartoes de entrega cuja PR o owner ja fez merge.
+"""Complete the delivery cards whose PR the owner has already merged.
 
-Uso:
-  python tools/sync_merged.py                confere todos os quadros
-  python tools/sync_merged.py QUADRO         confere um quadro
-  python tools/sync_merged.py --dry-run      so mostra o que faria
+Usage:
+  python tools/sync_merged.py                check every board
+  python tools/sync_merged.py BOARD          check one board
+  python tools/sync_merged.py --dry-run      only show what it would do
 
-O agente de entrega deixa o cartao bloqueado com o motivo
-"Entrega validada. Aguarda o merge do owner: <link da PR>". O merge e o ato do
-owner, feito onde ele quiser. Este script le os cartoes bloqueados, pergunta ao
-GitHub o estado da PR de cada um e conclui o cartao quando o merge esta feito.
-Ele nunca faz merge.
+The delivery agent leaves the card blocked with the reason
+"Delivery validated. Waiting for the owner's merge: <PR link>". The merge is
+the owner's act, done wherever the owner likes. This script reads the blocked
+cards, asks GitHub for the state of each one's PR and completes the card once
+the merge is done. It never merges.
 
-A rotina criada pelo install.py roda este script a cada 2 minutos. Ele so
-imprime quando algo aconteceu, para a rotina ficar em silencio no resto do tempo.
-Saida 0: conferido. Saida 1: algum passo falhou.
+The routine created by install.py runs this script every 2 minutes. It prints
+only when something happened, so the routine stays silent the rest of the time.
+Exit 0: checked. Exit 1: a step failed.
 """
 
 import json
@@ -23,12 +23,12 @@ import sys
 
 from common import gh, hermes
 
-WAITING = re.compile(r"Aguarda o merge do owner", re.IGNORECASE)
+WAITING = re.compile(r"Waiting for the owner's merge", re.IGNORECASE)
 PR_URL = re.compile(r"https://github\.com/[^\s/]+/[^\s/]+/pull/\d+")
 
 
 def boards():
-    """Slugs dos quadros, lidos da listagem do Hermes."""
+    """Board slugs, read from the Hermes listing."""
     listed = hermes("kanban", "boards", "list", "--json")
     if listed.returncode != 0:
         return []
@@ -40,7 +40,7 @@ def kanban(board, *args):
 
 
 def block_reason(board, task_id):
-    """Motivo do bloqueio mais recente do cartao, ou texto vazio."""
+    """Reason of the card's most recent block, or an empty string."""
     shown = kanban(board, "show", task_id, "--json")
     if shown.returncode != 0:
         return ""
@@ -54,7 +54,7 @@ def block_reason(board, task_id):
 def sync(board, dry_run):
     listed = kanban(board, "list", "--status", "blocked", "--json")
     if listed.returncode != 0:
-        print(f"[{board}] falhou ao ler o quadro: {listed.stderr.strip()}")
+        print(f"[{board}] failed to read the board: {listed.stderr.strip()}")
         return False
     tasks = json.loads(listed.stdout or "[]")
     tasks = tasks.get("tasks", tasks) if isinstance(tasks, dict) else tasks
@@ -66,29 +66,29 @@ def sync(board, dry_run):
             continue
         found = PR_URL.search(reason)
         if not found:
-            print(f"[{board}] {task_id}: aguarda o merge, mas o motivo nao traz o link da PR")
+            print(f"[{board}] {task_id}: waiting for the merge, but the reason has no PR link")
             ok = False
             continue
         url = found.group(0)
         state = gh("pr", "view", url, "--json", "state", "--jq", ".state")
         if state.returncode != 0:
-            print(f"[{board}] {task_id}: nao consegui ler {url}: {state.stderr.strip()}")
+            print(f"[{board}] {task_id}: could not read {url}: {state.stderr.strip()}")
             ok = False
             continue
         if state.stdout.strip() != "MERGED":
             if dry_run:
-                print(f"[{board}] {task_id}: aguarda o merge do owner ({url})")
+                print(f"[{board}] {task_id}: waiting for the owner's merge ({url})")
             continue
         if dry_run:
-            print(f"[{board}] {task_id}: merge feito em {url}; concluiria o cartao")
+            print(f"[{board}] {task_id}: merged at {url}; would complete the card")
             continue
-        done = kanban(board, "complete", task_id, "--summary", f"Merge feito pelo owner: {url}")
+        done = kanban(board, "complete", task_id, "--summary", f"Merged by the owner: {url}")
         if done.returncode != 0:
-            print(f"[{board}] {task_id}: merge feito, mas o cartao nao concluiu: "
+            print(f"[{board}] {task_id}: merged, but the card did not complete: "
                   f"{(done.stderr or done.stdout).strip()}")
             ok = False
             continue
-        print(f"[{board}] {task_id}: merge feito em {url}; cartao concluido")
+        print(f"[{board}] {task_id}: merged at {url}; card completed")
     return ok
 
 

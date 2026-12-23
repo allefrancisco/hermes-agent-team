@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Instala ou atualiza o time de agentes no Hermes desta maquina.
+"""Install or update the agent team in the Hermes on this machine.
 
-Uso:
-  python tools/install.py            instala ou atualiza
-  python tools/install.py --help     mostra este texto
+Usage:
+  python tools/install.py            install or update
+  python tools/install.py --help     show this text
 
-Para cada agente de agents/team.json: cria o agente se nao existe e grava a
-persona, o nome exibido, a descricao, o modelo, o icone e as travas de comando.
-Depois desliga a decomposicao automatica do quadro e cria a rotina que conclui
-o cartao da entrega quando o owner faz o merge.
+For each agent in agents/team.json: creates the agent if it does not exist and
+writes its persona, display name, description, model, icon, command blocks and
+automatic context compression. Then turns off the board's automatic
+decomposition and creates the routine that completes the delivery card when
+the owner merges.
 
-Roda em Windows, Linux e macOS, so com a biblioteca padrao do Python.
-Rodar de novo e seguro: reaplica o que esta nesta pasta.
-Saida 0: tudo aplicado. Saida 1: algum passo falhou, listado na tela.
+Runs on Windows, Linux and macOS, with the Python standard library only.
+Running it again is safe: it reapplies what is in this folder.
+Exit 0: everything applied. Exit 1: a step failed, listed on screen.
 """
 
 import shutil
@@ -21,11 +22,11 @@ from pathlib import Path
 
 from common import ROOT, hermes, team
 
-ROUTINE = "Sincronizar merges com o quadro"
+ROUTINE = "Sync merges with the board"
 BRIDGE = "sync_merges.py"
 
-# Barrados em todo agente: merge, aprovacao, envio forcado e envio a main.
-# O merge em dev passa pelo merge_dev.py, que recusa outro destino.
+# Blocked in every agent: merge, approval, force push and push to main.
+# The merge into dev goes through merge_dev.py, which refuses any other target.
 DENY = ('["gh pr merge*", "gh pr review*", "gh api*pulls*merge*", "git push*--force*", '
         '"git push* -f*", "git push*:main*", "git push*:master*", "git push origin main*", '
         '"git push origin master*", "gh repo delete*"]')
@@ -40,7 +41,7 @@ def step(label, result):
 
 
 def profile_dir(name):
-    """Pasta do agente, lida do proprio Hermes (muda de lugar conforme o sistema)."""
+    """The agent's folder, read from Hermes itself (its place changes with the system)."""
     shown = hermes("profile", "show", name)
     for line in shown.stdout.splitlines():
         if line.strip().startswith("Path:"):
@@ -49,12 +50,12 @@ def profile_dir(name):
 
 
 def render(text):
-    return (text.replace("{{OPERACAO}}", ROOT.as_posix())
+    return (text.replace("{{OPERATING_MODEL}}", ROOT.as_posix())
                 .replace("{{PYTHON}}", Path(sys.executable).as_posix()))
 
 
 def set_display_name(folder, shown):
-    """Nome exibido no app. O identificador do agente continua em minusculas."""
+    """Name shown in the app. The agent's identifier stays lowercase."""
     meta = folder / "profile.yaml"
     lines = meta.read_text(encoding="utf-8").splitlines() if meta.exists() else []
     lines = [line for line in lines if not line.startswith("display_name:")]
@@ -69,12 +70,12 @@ def install_agent(agent):
     source = ROOT / "agents" / name
     folder = profile_dir(name)
     if folder is None:
-        if not step(f"{name}: criar", hermes("profile", "create", name, "--clone", "--no-alias")):
+        if not step(f"{name}: create", hermes("profile", "create", name, "--clone", "--no-alias")):
             return
         folder = profile_dir(name)
-        print(f"{name}: criado")
+        print(f"{name}: created")
     if folder is None or not folder.is_dir():
-        failures.append(f"{name}: nao achei a pasta do agente")
+        failures.append(f"{name}: could not find the agent's folder")
         return
 
     soul = folder / "SOUL.md"
@@ -82,10 +83,12 @@ def install_agent(agent):
         soul.unlink()
     soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")), encoding="utf-8")
 
-    step(f"{name}: modelo", hermes("-p", name, "config", "set", "model.default", agent["model"]))
-    step(f"{name}: travas", hermes("-p", name, "config", "set", "approvals.deny", DENY))
-    step(f"{name}: descricao", hermes("profile", "describe", name, "--text", agent["description"]))
-    step(f"{name}: ferramentas do quadro", hermes("-p", name, "tools", "enable", "kanban"))
+    step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", agent["model"]))
+    step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", DENY))
+    # A new agent is born with compression off: a long card would hit the context limit and stop.
+    step(f"{name}: compression", hermes("-p", name, "config", "set", "compression.enabled", "true"))
+    step(f"{name}: description", hermes("profile", "describe", name, "--text", agent["description"]))
+    step(f"{name}: board tools", hermes("-p", name, "tools", "enable", "kanban"))
     set_display_name(folder, agent["display"])
 
     avatar = source / "avatar.png"
@@ -101,21 +104,21 @@ def install_agent(agent):
 def install_routine():
     home = profile_dir("default")
     if home is None:
-        failures.append("rotina: nao achei a pasta do Hermes")
+        failures.append("routine: could not find the Hermes folder")
         return
     scripts = home / "scripts"
     scripts.mkdir(exist_ok=True)
     target = (ROOT / "tools" / "sync_merged.py").as_posix()
     (scripts / BRIDGE).write_text(
-        "# Ponte para o script do modelo de operacao. Gerado por tools/install.py.\n"
+        "# Bridge to the operating model script. Generated by tools/install.py.\n"
         "import subprocess\n"
         "import sys\n"
         f'sys.exit(subprocess.call([sys.executable, r"{target}"]))\n', encoding="utf-8")
     if ROUTINE in hermes("cron", "list").stdout:
-        print("rotina: ja existe")
-    elif step("rotina: criar", hermes("cron", "create", "every 2m", "--name", ROUTINE,
-                                      "--script", BRIDGE, "--no-agent", "--deliver", "local")):
-        print("rotina: criada")
+        print("routine: already exists")
+    elif step("routine: create", hermes("cron", "create", "every 2m", "--name", ROUTINE,
+                                        "--script", BRIDGE, "--no-agent", "--deliver", "local")):
+        print("routine: created")
 
 
 def main():
@@ -123,19 +126,19 @@ def main():
         print(__doc__)
         sys.exit(0 if sys.argv[1] in ("-h", "--help") else 1)
     if hermes("--version").returncode != 0:
-        print("o comando hermes nao foi encontrado: instale o Hermes antes", file=sys.stderr)
+        print("the hermes command was not found: install Hermes first", file=sys.stderr)
         sys.exit(1)
     for agent in team():
         install_agent(agent)
-    # Quem monta o mapa e o orquestrador: o quadro nao decompoe cartao sozinho.
-    step("quadro: decomposicao automatica", hermes("config", "set", "kanban.auto_decompose", "false"))
+    # The orchestrator builds the map: the board does not decompose a card by itself.
+    step("board: automatic decomposition", hermes("config", "set", "kanban.auto_decompose", "false"))
     install_routine()
     if failures:
-        print("\nfalhou:")
+        print("\nfailed:")
         for failure in failures:
             print(f"  {failure}")
         sys.exit(1)
-    print("\ninstalado. Feche e abra o app do Hermes para ver os agentes.")
+    print("\ninstalled. Close and reopen the Hermes app to see the agents.")
 
 
 if __name__ == "__main__":

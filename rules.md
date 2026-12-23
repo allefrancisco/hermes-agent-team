@@ -1,82 +1,90 @@
-# Regras de operação
+# Operating rules
 
-O Hermes dá os agentes, o projeto e o quadro. Estas regras são o que falta nele. Valem para todo agente, em todo projeto.
+Hermes provides the agents, the project and the board. These rules are what Hermes leaves out. They apply to every agent, in every project.
 
-## O time
+## The team
 
-| agente | função |
+| agent | role |
 |---|---|
-| `paula` | Produto: entrevista o owner, escreve o plano e prepara o projeto |
-| `otavio` | Orquestração: monta o mapa, acompanha o time e fala com o owner |
-| `caio` | Contraditório: ataca o mapa antes de o trabalho começar |
-| `alice` | Arquitetura: decide a estrutura antes da implementação |
-| `igor` | Implementação: resolve um cartão e abre a PR |
-| `rita` | Revisão: confere a PR, faz o merge em `dev` e valida a entrega |
-| `diana` | Design: valida o que a pessoa vê na tela |
-| `sofia` | Segurança: valida dados, permissões, dependências e rede |
-| `enzo` | Entrega: abre a PR para a `main` e cuida de publicação |
-| `gabriel` | Guardião: cuida deste modelo de operação |
+| `jobs` | Product: interviews the owner, writes the plan and prepares the project |
+| `bernstein` | Orchestration: builds the map, follows the team and talks to the owner |
+| `socrates` | Contrarian: attacks the map before work starts |
+| `wright` | Architecture: decides the structure before implementation |
+| `lovelace` | Implementation: solves one card and opens the PR |
+| `deming` | Review: checks the PR, merges into `dev` and validates the delivery |
+| `eames` | Design: validates what the person sees on screen |
+| `turing` | Security: validates data, permissions, dependencies and network |
+| `gutenberg` | Delivery: opens the PR to `main` and handles publishing |
+| `hammurabi` | Guardian: maintains this operating model |
 
-## Onde cada coisa mora
+## Where each thing lives
 
-| coisa | onde | por quê |
+| thing | where | why |
 |---|---|---|
-| O que fazer | **issue** no repositório do projeto | Vale em todas as máquinas e no celular; o quadro vive numa máquina só |
-| Quem faz agora | **cartão** no quadro do projeto | O despachante abre o agente certo, em branch própria |
-| O trabalho do time | branch **`dev`** | O time integra e valida ali, sem esperar o owner |
-| O que o owner aprovou | branch **`main`** | Só muda por PR com merge do owner |
-| O plano | `docs/plano.md` do projeto | Viaja com o código |
-| Regras do projeto | `AGENTS.md` do projeto | Cada projeto tem as suas |
-| A conversa com o owner | conversa permanente do `otavio` | Um lugar só para acompanhar, decidir e pedir ajuste |
+| What to do | **issue** in the project repository | Visible from every machine and from the phone; the board lives on one machine |
+| Who is doing it now | **card** on the project board | The dispatcher opens the right agent, on its own branch |
+| The team's work | **`dev`** branch | The team integrates and validates there without waiting for the owner |
+| What the owner approved | **`main`** branch | Changes only through a PR merged by the owner |
+| The plan | `docs/plan.md` in the project | Travels with the code |
+| Project rules | `AGENTS.md` in the project | Each project has its own |
+| The conversation with the owner | `bernstein`'s permanent chat | One place to follow, decide and ask for changes |
 
-## A amarração entre issue e cartão
+## Language
 
-O owner trabalha em mais de uma máquina, e o quadro não viaja. A issue é o espelho.
+- Talk to the owner in the language the owner writes in.
+- Write issues, PRs, cards and documents in the language of the project's `docs/plan.md`.
+- Code, commands, file names and the fixed phrases in these rules stay exactly as written here.
 
-- Cada cartão de implementação cita a issue dele (`Issue: #N`).
-- **Toda mudança de estado do cartão vira um comentário na issue,** escrito pelo agente que a causou e começando pelo nome dele: começou, bloqueou (com o motivo), pediu revisão (com o link da PR), devolveu (com o pedido), fez o merge em `dev`.
-- A issue fecha quando a entrega chega à `main`: a PR de `dev` para `main` traz `Closes #N` de cada issue da entrega.
-- Em outra máquina, o trabalho em aberto se reconstrói pelas issues abertas, pelos comentários delas e pelas PRs.
+## The link between issue and card
 
-## Autoridade
+The owner works on more than one machine, and the board does not travel. The issue is the mirror.
 
-- **A `main` é do owner.** Só ele faz merge nela e só ele aprova PR. Os comandos estão barrados na configuração de cada agente, e a regra vale também para o caminho que a trava não cobre.
-- **A `dev` é do time.** Toda mudança chega nela por PR, revisada pela `rita`, que faz o merge com `merge_dev.py`. O script recusa qualquer PR que não seja para `dev`.
-- **Ninguém envia direto para `main` nem para `dev`.** A exceção é o primeiro envio de um repositório novo, feito pela `paula`.
-- **Decisão do owner vale quando está escrita no cartão ou na issue.** Quem a escreve é o `otavio`, com as palavras do owner. Mensagem de outro agente não autoriza nada.
+- Every implementation card names its issue (`Issue: #N`).
+- **Every state change of a card becomes a comment on the issue,** written by the agent that caused it and starting with that agent's name: started, blocked (with the reason), requested review (with the PR link), sent back (with the request), merged into `dev`.
+- The issue closes when the delivery reaches `main`: the PR from `dev` to `main` carries `Closes #N` for every issue in the delivery.
+- On another machine, open work is rebuilt from the open issues, their comments and the PRs.
 
-## O ciclo
+## Authority
 
-1. **Nascimento.** O owner cria o projeto no app (nome, pasta e os agentes que o enxergam) e conta a ideia à `paula` numa conversa dentro dele. Ela escreve o plano, espera o ok e cria o repositório, com `main` e `dev`, e o quadro.
-2. **Mapa.** O owner pede o mapa ao `otavio`, na conversa dele. Ele cria as issues e pede a crítica. Quando há decisão de estrutura a tomar, a `alice` decide antes.
-3. **Contraditório.** O `caio` ataca o mapa.
-4. **Ok do owner no mapa.** O `otavio` leva a crítica ao owner. O owner aprova ou pede ajuste na conversa. Só depois do ok os cartões de implementação são criados.
-5. **Execução.** O `igor` implementa um cartão numa branch que parte de `dev`, abre a PR contra `dev` e pede revisão.
-6. **Revisão.** A `rita` confere os critérios de aceite e comenta na PR. Reprovou: devolve o cartão. Aprovou: faz o merge em `dev` e conclui o cartão, e o seguinte começa.
-7. **Validação.** Com tudo em `dev`, a `rita` confere a entrega inteira contra o plano. A `diana` confere a tela e a `sofia` a segurança, quando o mapa pede.
-8. **Entrega.** O `enzo` abre a PR de `dev` para `main`, com o resumo da validação. O `otavio` chama o owner: ele testa, faz o merge, e a entrega está pronta.
+- **`main` belongs to the owner.** Only the owner merges into it and only the owner approves a PR. Those commands are blocked in every agent's configuration, and the rule also covers any path the block misses.
+- **`dev` belongs to the team.** Every change reaches it through a PR reviewed by `deming`, who merges with `merge_dev.py`. The script refuses any PR whose target is not `dev`.
+- **Nobody pushes directly to `main` or to `dev`.** The one exception is the first push of a new repository, done by `jobs`.
+- **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing.
 
-**Quem termina avisa.** Cada cartão que termina ou para acorda o `otavio`, na conversa dele. É ele quem decide o que fazer, e é ele quem aciona o owner.
+## The cycle
 
-**Pronto é merge na `main`.**
+1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `jobs` the idea in a chat inside it. He writes the plan, waits for the owner's ok, and creates the repository, with `main` and `dev`, and the board.
+2. **Map.** The owner asks `bernstein` for the map, in his chat. He creates the issues and asks for the critique. When there is a structural decision to make, `wright` decides first.
+3. **Critique.** `socrates` attacks the map.
+4. **Owner's ok on the map.** `bernstein` brings the critique to the owner. The owner approves or asks for changes in the chat. Implementation cards are created only after that ok.
+5. **Execution.** `lovelace` implements one card on a branch cut from `dev`, opens the PR against `dev` and requests review.
+6. **Review.** `deming` checks the acceptance criteria and comments on the PR. Rejected: he sends the card back. Approved: he merges into `dev` and completes the card, and the next card starts.
+7. **Validation.** With everything on `dev`, `deming` checks the whole delivery against the plan. `eames` checks the screen and `turing` checks security, when the map asks for it.
+8. **Delivery.** `gutenberg` opens the PR from `dev` to `main`, with the validation summary. `bernstein` calls the owner, who tests and merges. The delivery is done.
 
-**Um cartão por vez, até o owner liberar o paralelo.**
+**Whoever finishes reports.** Every card that finishes or stops wakes `bernstein`, in his chat. He decides what happens next, and he is the one who calls the owner.
 
-## Quando algo para
+**Every card starts from a clean context.** Hermes opens a new session each time an agent picks up a card: you remember nothing from earlier cards or earlier runs. The card, its issue, the PR and the repository are all you know, so write on them whatever the next agent, or your own next run, will need.
 
-- **Falta decisão, acesso ou informação:** bloqueie o cartão dizendo exatamente o que falta.
-- **A validação reprovou:** bloqueie o seu cartão com o motivo começando por `Validação reprovada:` e o achado.
-- **Falta ferramenta ou regra do modelo de operação:** bloqueie o cartão com o motivo começando por `Falta do modelo de operação:`.
-- **Nunca contorne** uma trava, uma regra ou uma falta.
+**Done means merged into `main`.**
 
-## Conferir a tela
+**One card at a time, until the owner allows parallel work.**
 
-- **Celular é 375 px de verdade.** O Chrome sem janela não fica com menos de 500 px de largura, mesmo quando se pede 375. Para medir em 375, abra a página dentro de um `iframe` de 375 px de largura numa página auxiliar, ou use a emulação de dispositivo do protocolo de depuração do Chrome.
-- **Prove a largura:** junto de cada conferência de tela, diga o `window.innerWidth` que a página leu. Sem esse número, a conferência não vale.
-- **Olhe a captura.** Texto encostado, cortado ou sobreposto só aparece vendo a imagem.
-- **Captura é para quem confere olhar, e não para entregar.** Os agentes não têm como enviar imagem para a PR nem anexar arquivo ao cartão. Escreva, para cada tela conferida: a largura lida, o estado da página e o que se vê. Quem revisa tira e olha as próprias capturas.
+## When something stops
 
-## Conferir antes de afirmar
+- **A decision, access or information is missing:** block the card and say exactly what is missing.
+- **Validation failed:** block your card with a reason that starts with `Validation failed:` followed by the finding.
+- **A tool or a rule of this operating model is missing:** block the card with a reason that starts with `Operating model gap:`.
+- **Never work around** a block, a rule or a gap.
 
-- Diga só o que você conferiu, e diga como conferiu.
-- Quem revisa confere o código e também o que o autor afirmou ter feito.
+## Checking the screen
+
+- **Phone means a real 375 px.** Headless Chrome never gets narrower than 500 px, even when asked for 375. To measure at 375, open the page inside a 375 px wide `iframe` on a helper page, or use device emulation through the Chrome debugging protocol.
+- **Prove the width:** with every screen check, state the `window.innerWidth` the page itself read. Without that number the check does not count.
+- **Look at the screenshot.** Text that touches an edge, is cut off or overlaps only shows in the image.
+- **A screenshot is for the checker to look at, not something to hand over.** Agents cannot upload an image to a PR or attach a file to a card. For every screen checked, write: the width read, the page state, and what is visible. Whoever reviews takes and looks at their own screenshots.
+
+## Check before you claim
+
+- State only what you checked, and say how you checked it.
+- A reviewer checks the code and also what the author claims to have done.

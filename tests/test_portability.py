@@ -1,7 +1,7 @@
-"""Prova de portabilidade: roda os scripts de verdade, contra um hermes e um gh de mentira.
+"""Portability proof: runs the scripts for real, against a fake hermes and a fake gh.
 
-Roda igual em Windows, Linux e macOS: python -m unittest discover -s tests
-O clone de teste fica numa pasta com espaco e acento no nome, de proposito.
+Runs the same on Windows, Linux and macOS: python -m unittest discover -s tests
+The test clone lives in a folder with a space and an accent in its name, on purpose.
 """
 
 import json
@@ -16,15 +16,15 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 FAKE = Path(__file__).resolve().parent / "fake_cli.py"
-WAITING = "Entrega validada. Aguarda o merge do owner: "
+WAITING = "Delivery validated. Waiting for the owner's merge: "
 
 
 class Sandbox:
-    """Um clone do modelo, um Hermes vazio e os atalhos de mentira no PATH."""
+    """A clone of the model, an empty Hermes and the fake shims on the PATH."""
 
     def __init__(self, base):
         self.base = Path(base)
-        self.clone = self.base / "pasta com espaço" / "modelo"
+        self.clone = self.base / "folder with spacé" / "model"
         self.home = self.base / "hermes"
         self.state_file = self.base / "state.json"
         self.home.mkdir(parents=True)
@@ -46,14 +46,14 @@ class Sandbox:
         self.env = dict(os.environ, FAKE_STATE=str(self.state_file),
                         PATH=str(shims) + os.pathsep + os.environ.get("PATH", ""))
         self.env.pop("HERMES_PROFILE", None)
-        # Duas travas, para o teste nunca mexer numa instalacao de verdade do Hermes:
-        # HERMES_HOME aponta para a pasta do teste, e o hermes do PATH tem de ser o de mentira.
+        # Two guards, so the test never touches a real Hermes installation:
+        # HERMES_HOME points to the test folder, and the hermes on the PATH must be the fake one.
         self.env["HERMES_HOME"] = str(self.home)
         probe = subprocess.run(
             [shutil.which("hermes", path=self.env["PATH"]) or "hermes", "--version"],
             env=self.env, text=True, capture_output=True, encoding="utf-8", errors="replace")
-        if "Hermes de teste" not in probe.stdout:
-            raise RuntimeError("o hermes de mentira nao esta na frente do PATH: teste abortado")
+        if "Fake Hermes" not in probe.stdout:
+            raise RuntimeError("the fake hermes is not first on the PATH: test aborted")
 
     def save(self, state):
         self.state_file.write_text(json.dumps(state), encoding="utf-8")
@@ -84,16 +84,18 @@ class PortabilityTest(unittest.TestCase):
         for agent in self.team:
             folder = self.box.home / "profiles" / agent["name"]
             soul = (folder / "SOUL.md").read_text(encoding="utf-8")
-            self.assertNotIn("{{", soul, f"{agent['name']}: sobrou marca na persona")
-            self.assertIn(self.box.clone.resolve().as_posix(), soul, f"{agent['name']}: persona sem o caminho do clone")
+            self.assertNotIn("{{", soul, f"{agent['name']}: a mark was left in the persona")
+            self.assertIn(self.box.clone.resolve().as_posix(), soul, f"{agent['name']}: persona without the clone path")
             meta = (folder / "profile.yaml").read_text(encoding="utf-8")
             self.assertEqual(meta.count(f"display_name: {agent['display']}"), 1)
             self.assertIn("description:", meta)
             self.assertTrue((folder / "assets" / "avatar.png").is_file())
-            self.assertEqual(state["config"][agent["name"]]["model.default"], agent["model"])
-            self.assertIn("gh pr merge", state["config"][agent["name"]]["approvals.deny"])
+            config = state["config"][agent["name"]]
+            self.assertEqual(config["model.default"], agent["model"])
+            self.assertIn("gh pr merge", config["approvals.deny"])
+            self.assertEqual(config["compression.enabled"], "true")
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
-        self.assertEqual(len(state["cron"]), 1, "a rotina deve existir uma vez so")
+        self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
     def test_the_routine_bridge_runs_from_outside_the_clone(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)
@@ -102,23 +104,27 @@ class PortabilityTest(unittest.TestCase):
                                 text=True, capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_sync_concludes_only_the_card_whose_pr_was_merged(self):
+    def test_sync_completes_only_the_card_whose_pr_was_merged(self):
         merged, still_open = "https://github.com/a/b/pull/1", "https://github.com/a/b/pull/2"
         state = self.box.state()
-        state["cards"] = {"projeto": {
+        state["cards"] = {"project": {
             "t_merged": {"status": "blocked", "reason": WAITING + merged},
             "t_open": {"status": "blocked", "reason": WAITING + still_open},
-            "t_other": {"status": "blocked", "reason": "Falta decisão do owner"},
-        }, "vazio": {}}
+            "t_other": {"status": "blocked", "reason": "An owner decision is missing"},
+        }, "empty": {}}
         state["prs"] = {merged: {"state": "MERGED", "base": "main", "head": "dev"},
                         still_open: {"state": "OPEN", "base": "main", "head": "dev"}}
         self.box.save(state)
         result = self.box.tool("sync_merged.py")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        cards = self.box.state()["cards"]["projeto"]
+        cards = self.box.state()["cards"]["project"]
         self.assertEqual(cards["t_merged"]["status"], "done")
         self.assertEqual(cards["t_open"]["status"], "blocked")
         self.assertEqual(cards["t_other"]["status"], "blocked")
+
+    def test_the_phrase_the_delivery_agent_writes_is_the_one_sync_reads(self):
+        persona = (REPO / "agents" / "gutenberg" / "persona.md").read_text(encoding="utf-8")
+        self.assertIn(WAITING, persona)
 
     def test_merge_dev_only_merges_into_dev_and_only_for_the_reviewer(self):
         to_dev, to_main = "https://github.com/a/b/pull/3", "https://github.com/a/b/pull/4"

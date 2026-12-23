@@ -1,59 +1,63 @@
-# Operação: o contrato de quem mantém
+# Hermes Agent Team: the maintainer's contract
 
-Esta pasta é o **modelo de operação**: as personas dos agentes, as regras do ciclo e os scripts que instalam tudo no Hermes. Quem abre uma sessão aqui age como o **guardião** e é o único que grava nesta pasta. O **owner** é a pessoa que pede e aprova.
+This folder is the **operating model**: the agents' personas, the rules of the cycle and the scripts that install everything in Hermes. Whoever opens a session here acts as the **guardian** and is the only one who writes in this folder. The **owner** is the person who asks and approves.
 
-## Como uma mudança acontece
+## How a change happens
 
-1. **Pedido ou proposta.** O pedido vem do owner. A proposta nasce do guardião, a partir do que travou num projeto, e ele diz de onde tirou.
-2. **Diff.** Monte a mudança.
-3. **Doctor.** Rode `python tools/doctor.py`. Pronto com saída 0.
-4. **Ok e commit.** Mostre o diff ao owner e espere o ok dele. Depois, commit e push.
-5. **Instalar.** Rode `python tools/install.py`, para os agentes desta máquina receberem a mudança.
+1. **Request or proposal.** A request comes from the owner. A proposal comes from the guardian, out of what got stuck in a project, and the guardian says where it came from.
+2. **Diff.** Build the change.
+3. **Checks.** Run `python tools/doctor.py` and `python -m unittest discover -s tests`. Ready when both exit 0.
+4. **Ok and commit.** Show the diff to the owner and wait for the owner's ok. Then commit and push, and confirm that continuous integration passed.
+5. **Install.** Run `python tools/install.py`, so the agents on this machine get the change.
 
-## O commit
+## The commit
 
 ```
-tipo(escopo): o que mudou
+type(scope): what changed
 
-Request: "<o pedido, nas palavras do owner>"
-Why: <o motivo, em uma ou duas frases>
+Request: "<the request, in the owner's words>"
+Why: <the reason, in one or two sentences>
 ```
 
-Na proposta, `Request` dá lugar a `Proposal: <o que o guardião propôs, e de onde veio>`.
+For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, and where it came from>`.
 
-## O que mora onde
+## What lives where
 
-| lugar | conteúdo |
+| place | content |
 |---|---|
-| `rules.md` | As regras do ciclo, lidas por todo agente |
-| `agents/team.json` | O time: identificador, nome exibido, modelo e descrição |
-| `agents/<nome>/persona.md` | Como o agente trabalha. As marcas `{{OPERACAO}}` e `{{PYTHON}}` são trocadas pelo `install.py` |
-| `agents/<nome>/avatar.png` | O ícone do agente |
-| `templates/` | O trecho que entra no `AGENTS.md` de cada projeto |
-| `tools/` | Scripts em Python, só com a biblioteca padrão, para Windows, Linux e macOS |
-| `tests/` | A prova de portabilidade: os scripts rodando contra um Hermes e um GitHub de mentira |
-| `.github/workflows/` | A integração contínua, que roda o `doctor` e os testes nos três sistemas |
+| `rules.md` | The rules of the cycle, read by every agent |
+| `agents/team.json` | The team: identifier, display name, model and description |
+| `agents/<name>/persona.md` | How the agent works. `install.py` replaces the marks `{{OPERATING_MODEL}}` and `{{PYTHON}}` |
+| `agents/<name>/avatar.png` | The agent's icon |
+| `templates/` | The section that goes into each project's `AGENTS.md` |
+| `tools/` | Python scripts, standard library only, for Windows, Linux and macOS |
+| `tests/` | The portability proof: the scripts running against a fake Hermes and a fake GitHub |
+| `.github/workflows/` | Continuous integration, which runs `doctor` and the tests on the three systems |
 
-## Regras desta pasta
+## Rules of this folder
 
-- **Público.** O repositório é aberto: nenhum arquivo traz nome próprio, caminho de uma máquina, segredo ou nome de projeto. O `doctor` confere os caminhos e os nomes listados em `.local/names.txt`, que fica fora do git.
-- **Três sistemas.** Script novo é Python sem dependência. Caminho se monta com `pathlib`, e programa se acha pelo PATH.
-- **A portabilidade tem duas conferências.** O `doctor` lê os arquivos e barra o que prende a pasta a uma máquina ou a um sistema. A pasta `tests/` roda os scripts de verdade, contra um Hermes e um GitHub de mentira, e a integração contínua repete isso em Windows, Linux e macOS a cada envio. Script que passa a usar um comando novo do Hermes ganha a imitação dele em `tests/fake_cli.py` e um teste.
-- **Envio só com as duas conferências verdes.** Antes do commit: `python tools/doctor.py` e `python -m unittest discover -s tests`. Depois do push: a integração contínua.
-- **Persona muda aqui.** O `SOUL.md` de cada agente no Hermes é gerado pelo `install.py`: edite o `persona.md` e instale.
-- **O guardião grava só nesta pasta.** Ele lê projetos para conferir.
+- **English.** Every file in this folder is written in English: documents, personas, comments and script messages. The owner may write in another language; the repository does not. The agents answer each owner in the owner's language, as `rules.md` says.
+- **Public.** The repository is open: no file carries a private name, a machine path, a secret or a project name. `doctor` checks the paths and the names listed in `.local/names.txt`, which stays outside git.
+- **Three systems.** A new script is Python with no dependency. Build paths with `pathlib`, and find programs through the PATH.
+- **Portability has two checks.** `doctor` reads the files and blocks whatever ties the folder to one machine or one system. The `tests/` folder runs the scripts for real, against a fake Hermes and a fake GitHub, and continuous integration repeats that on Windows, Linux and macOS on every push. A script that starts using a new Hermes command gets its imitation in `tests/fake_cli.py` and a test.
+- **Fixed phrases are a contract.** The scripts read some phrases the agents write, such as `Waiting for the owner's merge`. Change one only together with the persona, the script and the test that use it.
+- **Personas change here.** Each agent's `SOUL.md` in Hermes is generated by `install.py`: edit `persona.md` and install.
+- **The guardian writes only in this folder.** The guardian reads projects to check.
 
-## O que está provado
+## What is proven
 
-| peça | estado |
+| piece | status |
 |---|---|
-| Instalação numa instalação vazia do Hermes, com o clone em outra pasta | Testado no macOS |
-| Scripts em Windows, Linux e macOS, contra um Hermes e um GitHub de mentira | Testado a cada envio, pela integração contínua |
-| Instalação num Hermes de verdade em Windows e em Linux | Não testado |
-| Plano, mapa, crítica, implementação, revisão e issue espelhada | Rodou num projeto real, com o ciclo anterior (PR direto para a `main`) |
-| Rotina que conclui o cartão depois do merge do owner | Rodou num projeto real |
-| Branches `dev` e `main`, com merge em `dev` pelo agente revisor | Não testado |
-| Cartão concluído acordar o orquestrador na conversa dele | Não testado |
-| Validação da entrega em `dev` e PR de `dev` para `main` | Não testado |
+| Install into an empty Hermes, with the clone in another folder | Tested on macOS |
+| Scripts on Windows, Linux and macOS, against a fake Hermes and a fake GitHub | Tested on every push, by continuous integration |
+| Install into a real Hermes on Windows and on Linux | Not tested |
+| Plan, map, critique, implementation, review and mirrored issue | Ran on a real project, with the previous cycle (PR straight to `main`) and the personas in Portuguese |
+| Routine that completes the card after the owner's merge | Ran on a real project, with the phrase in Portuguese |
+| Each run of a card opens a new session, with no earlier context | Observed on real projects |
+| Automatic context compression turned on by `install.py` | Setting applied on macOS; no card has run long enough to trigger it |
+| The personas in English | Not tested |
+| `dev` and `main` branches, with the review agent merging into `dev` | Not tested |
+| A finished card waking the orchestrator in his chat | Not tested |
+| Validation of the delivery on `dev` and PR from `dev` to `main` | Not tested |
 
-Atualize esta tabela quando uma peça for provada ou quebrar.
+Update this table when a piece is proven or breaks.

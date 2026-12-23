@@ -1,11 +1,11 @@
-name: portabilidade
+name: portability
 
 on:
   push:
   pull_request:
 
 jobs:
-  testar:
+  test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Regras de portabilidade
+      - name: Portability rules
         run: python tools/doctor.py
-      - name: Scripts rodando de verdade
+      - name: Scripts running for real
         run: python -m unittest discover -s tests -v
