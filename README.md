@@ -2,13 +2,13 @@
 
 An operating model for working with a team of AI agents in [Hermes Agent](https://hermes-agent.nousresearch.com/docs): ten agents with defined roles, a work cycle from the request to the delivery, and the few rules Hermes leaves out for that to run on its own.
 
-You talk to two agents. The others work through the kanban board, and you are called only when the decision is yours.
+You talk to one agent, Bernstein. The others work through the kanban board and through messages between them, and you are called only when the decision is yours.
 
 ## The team
 
 | agent | role |
 |---|---|
-| **Jobs** | Product: interviews you, writes the plan and prepares the project |
+| **Jobs** | Product: writes the plan and prepares the project |
 | **Bernstein** | Orchestration: builds the map, follows the team and talks to you |
 | **Socrates** | Contrarian: attacks the map before work starts |
 | **Wright** | Architecture: decides the structure before implementation |
@@ -21,8 +21,8 @@ You talk to two agents. The others work through the kanban board, and you are ca
 
 ## The cycle
 
-1. **Birth.** You create the project in the app and tell Jobs the idea. He writes the plan with acceptance criteria and creates the repository, with `main` and `dev`, and the board.
-2. **Map.** You ask Bernstein for the map. He creates the issues, and Socrates critiques the map.
+1. **Birth.** You create the project in the app and tell Bernstein the idea. He brings you Jobs's questions and the plan with acceptance criteria. With your ok, Jobs creates the repository, with `main` and `dev`, and the board.
+2. **Map.** Bernstein builds the map and creates the issues, and Socrates critiques the map.
 3. **Your ok.** Bernstein brings you the critique. You approve or ask for changes, in the chat.
 4. **Execution.** Lovelace implements each part and opens the PR against `dev`. Deming reviews and merges into `dev`.
 5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery.
@@ -30,7 +30,7 @@ You talk to two agents. The others work through the kanban board, and you are ca
 
 `main` is yours: no agent merges into it. `dev` belongs to the team. The full rules are in [`rules.md`](rules.md).
 
-Every card starts from a clean context: Hermes opens a new session each time an agent picks up a card. Only Jobs and Bernstein keep a long-running chat, because they are the ones you talk to.
+Every card starts from a clean context: Hermes opens a new session each time an agent picks up a card. Only Bernstein keeps a long-running chat, because he is the one you talk to.
 
 ## Install
 
@@ -53,20 +53,21 @@ Running `install.py` again is safe: it reapplies the personas, names, icons, mod
 
 ## Day to day
 
+Everything you say goes to Bernstein, in the chat the app calls **"Bot Chat"** under his name. Use that chat and not a new one: only there can he reach the other agents.
+
 ### Where each thing happens
 
 | I want to... | where |
 |---|---|
-| Start a project | A chat with Jobs, inside the project created in the app |
-| Follow, decide, ask for a change | Bernstein's permanent chat |
+| Start a project, follow it, decide, ask for a change | Bernstein's "Bot Chat" |
 | See who is doing what | The app's Kanban page, on the board named after the project |
 | Pick up the work on another machine | The project's open issues on GitHub, with their comments |
 | Change a rule, a persona or a script of the team | A session in this folder. Only the guardian writes here |
 
 ### A project, from idea to delivery
 
-1. **New project.** In the app, create a project: give it a name, attach a new folder and, under "Share with agents", check **Jobs** and **Bernstein**. Open a chat with Jobs inside the project and tell him the idea. He writes the plan, waits for your ok and creates the repository, the `main` and `dev` branches and the board.
-2. **Map.** Send Bernstein the sentence Jobs gives you. He builds the map, Socrates critiques it, and Bernstein brings you both. Approve or ask for changes, in his chat.
+1. **New project.** In the app, create a project: give it a name, attach a new folder and, under "Share with agents", check **Jobs** and **Bernstein**. Then tell Bernstein the project name, the folder and the idea. He brings you Jobs's questions and then the plan. With your ok, Jobs creates the repository, the `main` and `dev` branches and the board.
+2. **Map.** Bernstein builds the map, Socrates critiques it, and Bernstein brings you both. Approve or ask for changes.
 3. **Execution.** The team works on `dev` by itself: it implements, reviews and merges. You do nothing until Bernstein calls you.
 4. **A decision is needed.** When a card stops waiting for you, Bernstein asks in his chat. Answer there; he writes it on the card and on the issue.
 5. **Delivery.** Bernstein calls you with the link to the PR from `dev` to `main`, how to test it and the validation summary. Test it and merge on GitHub. The card completes by itself within 2 minutes.

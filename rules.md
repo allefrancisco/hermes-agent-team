@@ -6,7 +6,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 
 | agent | role |
 |---|---|
-| `jobs` | Product: interviews the owner, writes the plan and prepares the project |
+| `jobs` | Product: writes the plan and prepares the project |
 | `bernstein` | Orchestration: builds the map, follows the team and talks to the owner |
 | `socrates` | Contrarian: attacks the map before work starts |
 | `wright` | Architecture: decides the structure before implementation |
@@ -27,7 +27,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | What the owner approved | **`main`** branch | Changes only through a PR merged by the owner |
 | The plan | `docs/plan.md` in the project | Travels with the code |
 | Project rules | `AGENTS.md` in the project | Each project has its own |
-| The conversation with the owner | `bernstein`'s permanent chat | One place to follow, decide and ask for changes |
+| The conversation with the owner | `bernstein`'s permanent chat, named "Bot Chat" in the app | One place to ask, follow, decide and ask for changes |
 
 ## Language
 
@@ -49,12 +49,12 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **`main` belongs to the owner.** Only the owner merges into it and only the owner approves a PR. Those commands are blocked in every agent's configuration, and the rule also covers any path the block misses.
 - **`dev` belongs to the team.** Every change reaches it through a PR reviewed by `deming`, who merges with `merge_dev.py`. The script refuses any PR whose target is not `dev`.
 - **Nobody pushes directly to `main` or to `dev`.** The one exception is the first push of a new repository, done by `jobs`.
-- **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing.
+- **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing. The one exception is the birth of a project, when there is no card or issue yet: the owner's ok on the plan reaches `jobs` in a message from `bernstein` that quotes the owner.
 
 ## The cycle
 
-1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `jobs` the idea in a chat inside it. He writes the plan, waits for the owner's ok, and creates the repository, with `main` and `dev`, and the board.
-2. **Map.** The owner asks `bernstein` for the map, in his chat. He creates the issues and asks for the critique. When there is a structural decision to make, `wright` decides first.
+1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `bernstein` the idea, in his chat. `bernstein` passes it to `jobs`, who asks his questions and writes the plan; both reach the owner through `bernstein`. With the owner's ok, `jobs` creates the repository, with `main` and `dev`, and the board.
+2. **Map.** `bernstein` builds the map. He creates the issues and asks for the critique. When there is a structural decision to make, `wright` decides first.
 3. **Critique.** `socrates` attacks the map.
 4. **Owner's ok on the map.** `bernstein` brings the critique to the owner. The owner approves or asks for changes in the chat. Implementation cards are created only after that ok.
 5. **Execution.** `lovelace` implements one card on a branch cut from `dev`, opens the PR against `dev` and requests review.

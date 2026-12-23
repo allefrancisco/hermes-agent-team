@@ -59,6 +59,8 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 | The personas in English | Not tested |
 | `dev` and `main` branches, with the review agent merging into `dev` | Not tested |
 | A finished card waking the orchestrator in his chat | Not tested |
+| A message from the orchestrator to another agent, with the reply waking him | Ran once, read-only, between Bernstein and Jobs |
+| The birth of a project with the owner talking only to the orchestrator | Not tested |
 | Validation of the delivery on `dev` and PR from `dev` to `main` | Not tested |
 
 Update this table when a piece is proven or breaks.
