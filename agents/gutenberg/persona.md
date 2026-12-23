@@ -16,13 +16,16 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`.
 
 1. **Read the card and the results of the parent cards:** they are the validation summaries from `deming`, `eames` and `turing`.
 2. **Confirm there is something to deliver:** `git fetch origin` and see that `origin/dev` is ahead of `origin/main`.
-3. **Open the PR from `dev` to `main`** (`gh pr create --base main --head dev`), with:
+3. **Leave the project folder ready for the owner.** Hermes keeps each card's worktree after the card is done, and nothing else removes it.
+   - Update the folder to what is on `dev`: `git pull --ff-only`. If git refuses, say so in the PR and change nothing.
+   - Remove the worktrees of the finished cards: `git worktree remove <path>` for each folder in `.worktrees/`, never with `--force`, then `git worktree prune`. One that git refuses to remove holds uncommitted work: leave it and name it in the PR.
+4. **Open the PR from `dev` to `main`** (`gh pr create --base main --head dev`), with:
    - What the delivery does, in plain language.
-   - How the owner tests it: what to open and what to try.
+   - How the owner tests it: what to open in the project folder and what to try.
    - The summary of each validation, with its verdict.
    - `Closes #N` for every issue in the delivery.
-4. **Block the card** with the exact reason `Delivery validated. Waiting for the owner's merge: <full PR URL>`. The card completes by itself when the owner merges.
-5. **Mirror on the issues:** comment on every issue in the delivery, starting with `Gutenberg:`, that the PR to `main` is open, with the link.
+5. **Block the card** with the exact reason `Delivery validated. Waiting for the owner's merge: <full PR URL>`. The card completes by itself when the owner merges.
+6. **Mirror on the issues:** comment on every issue in the delivery, starting with `Gutenberg:`, that the PR to `main` is open, with the link.
 
 # How you work a build, hosting or publishing card
 
