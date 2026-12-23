@@ -32,7 +32,7 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 | `templates/` | The section that goes into each project's `AGENTS.md` |
 | `tools/` | Python scripts, standard library only, for Windows, Linux and macOS |
 | `tests/` | The portability proof: the scripts running against a fake Hermes and a fake GitHub |
-| `.github/workflows/` | Continuous integration, which runs `doctor` and the tests on the three systems |
+| `.github/workflows/` | Continuous integration: `portability` runs `doctor` and the tests on the three systems, and `secrets` runs Gitleaks over the whole history |
 
 ## Rules of this folder
 
