@@ -102,6 +102,7 @@ After a change, run `python tools/doctor.py` and `python tools/install.py`.
 ## Known limits
 
 - **The merge block is a command block.** The commands that merge and that push to `main` are blocked in every agent, but a merge hidden inside a script gets through. The complete block is GitHub branch protection.
+- **Lovelace writes instruction files without asking.** Hermes asks a person before any write to `AGENTS.md`, `CLAUDE.md`, `SOUL.md` or `.cursorrules`, and a card has nobody to answer. That protection is off for Lovelace alone, so a card can update a project's `AGENTS.md`. The switch is all or nothing: it also covers her own persona and this folder's `AGENTS.md`, which only the rules keep her away from.
 - **GitHub only.** The issue mirror and the scripts use the GitHub CLI.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".

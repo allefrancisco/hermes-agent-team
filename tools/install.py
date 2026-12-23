@@ -6,8 +6,8 @@ Usage:
   python tools/install.py --help     show this text
 
 For each agent in agents/team.json: creates the agent if it does not exist and
-writes its persona, display name, description, model, icon, command blocks and
-automatic context compression. Then turns off the board's automatic
+writes its persona, display name, description, model, icon, command blocks,
+automatic context compression and the protection of instruction files. Then turns off the board's automatic
 decomposition and creates the routine that completes the delivery card when
 the owner merges.
 
@@ -90,6 +90,11 @@ def install_agent(agent):
     step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", DENY))
     # A new agent is born with compression off: a long card would hit the context limit and stop.
     step(f"{name}: compression", hermes("-p", name, "config", "set", "compression.enabled", "true"))
+    # Hermes asks a person before any write to AGENTS.md, and a card has nobody to answer:
+    # only the agent marked in team.json writes those files without asking.
+    step(f"{name}: instruction files", hermes(
+        "-p", name, "config", "set", "security.protected_instruction_files",
+        "false" if agent.get("writes_instruction_files") else "true"))
     step(f"{name}: description", hermes("profile", "describe", name, "--text", agent["description"]))
     step(f"{name}: board tools", hermes("-p", name, "tools", "enable", "kanban"))
     set_display_name(folder, agent["display"])

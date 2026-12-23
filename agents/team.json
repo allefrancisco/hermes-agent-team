@@ -27,7 +27,8 @@
     "name": "lovelace",
     "display": "Lovelace",
     "model": "claude-sonnet-5-5",
-    "description": "Implementation: solves one card on its own branch, checks it and opens the PR to dev."
+    "description": "Implementation: solves one card on its own branch, checks it and opens the PR to dev.",
+    "writes_instruction_files": true
   },
   {
     "name": "deming",
