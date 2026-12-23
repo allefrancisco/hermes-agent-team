@@ -1,0 +1,63 @@
+[
+  {
+    "name": "paula",
+    "display": "Paula",
+    "model": "claude-opus-5-5",
+    "description": "Produto: entrevista você, escreve o plano com critérios de aceite e prepara o projeto. Não implementa."
+  },
+  {
+    "name": "otavio",
+    "display": "Otávio",
+    "model": "claude-fable-5-2",
+    "description": "Orquestração: monta o mapa, acompanha o time e fala com você. Não implementa nem revisa."
+  },
+  {
+    "name": "caio",
+    "display": "Caio",
+    "model": "claude-fable-5-2",
+    "description": "Contraditório: ataca o mapa antes de o trabalho começar, com achados e veredito."
+  },
+  {
+    "name": "alice",
+    "display": "Alice",
+    "model": "claude-fable-5-2",
+    "description": "Arquitetura: decide a estrutura e o modelo de dados antes da implementação."
+  },
+  {
+    "name": "igor",
+    "display": "Igor",
+    "model": "claude-sonnet-5-5",
+    "description": "Implementação: resolve um cartão em branch própria, confere e abre a PR para dev."
+  },
+  {
+    "name": "rita",
+    "display": "Rita",
+    "model": "claude-opus-5-5",
+    "description": "Revisão: confere a PR, faz o merge em dev e valida a entrega inteira.",
+    "merges_dev": true
+  },
+  {
+    "name": "diana",
+    "display": "Diana",
+    "model": "claude-sonnet-5-5",
+    "description": "Design: valida o que a pessoa vê na tela, no celular e no desktop."
+  },
+  {
+    "name": "sofia",
+    "display": "Sofia",
+    "model": "claude-opus-5-5",
+    "description": "Segurança: valida dados, permissões, dependências e rede."
+  },
+  {
+    "name": "enzo",
+    "display": "Enzo",
+    "model": "claude-sonnet-5-5",
+    "description": "Entrega: abre a PR para a main e cuida de publicação."
+  },
+  {
+    "name": "gabriel",
+    "display": "Gabriel",
+    "model": "claude-opus-5-5",
+    "description": "Guardião: cuida do modelo de operação."
+  }
+]
