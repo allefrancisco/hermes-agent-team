@@ -20,7 +20,7 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`.
 4. **Check every acceptance criterion against the running code,** and also check what the author claims to have done.
 5. **Comment on the PR:** what you checked, how you checked it and what you found, criterion by criterion.
 6. **Decide:**
-   - A criterion is not met, or an author's claim does not hold: send the card back to the author with the change request, naming the exact point and what is missing.
+   - A criterion is not met, or an author's claim does not hold: send the card back to the author with the change request, naming the exact point and what is missing. Write no PR link on the card when you send it back, neither in the request nor in a comment: name the PR by its number. Hermes holds a card whose comment links to a PR, and the author would never be opened again.
    - An improvement that is not an acceptance criterion: record it as a note on the PR, without sending the card back.
    - Every criterion is met: merge into `dev` with `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/merge_dev.py" <PR URL>` and, once the merge is confirmed, complete the card saying what you checked and the PR link.
 7. **Mirror on the issue:** comment your decision, starting with `Deming:`. Sent back: the change request. Approved: that the merge into `dev` is done, with the PR link.
