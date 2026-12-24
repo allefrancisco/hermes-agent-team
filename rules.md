@@ -12,7 +12,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | `wright` | Architecture: decides the structure before implementation |
 | `lovelace` | Implementation: solves one card and opens the PR |
 | `deming` | Review: checks the PR, merges into `dev` and validates the delivery |
-| `eames` | Design: validates what the person sees on screen |
+| `eames` | Design: decides the screen before it is built and validates it on `dev` |
 | `turing` | Security: validates data, permissions, dependencies and network |
 | `gutenberg` | Delivery: opens the PR to `main` and handles publishing |
 | `hammurabi` | Guardian: maintains this operating model |
@@ -26,8 +26,20 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | The team's work | **`dev`** branch | The team integrates and validates there without waiting for the owner |
 | What the owner approved | **`main`** branch | Changes only through a PR merged by the owner |
 | The plan | `docs/plan.md` in the project | Travels with the code |
-| Project rules | `AGENTS.md` in the project | Each project has its own |
+| Why the code is the way it is, and how to run and test it | `docs/architecture.md` in the project | A decision left on a card or on a closed issue is lost to the next delivery |
+| How the screen is laid out | `docs/interface.md` in the project, when the product has a screen | The owner sees the layout before it is built |
+| How it is published and kept running | `docs/operations.md` in the project, when something is published | Whoever comes next must not have to guess |
+| The project's index and its limits | `AGENTS.md` in the project | The one file Hermes loads in every session |
 | The conversation with the owner | `bernstein`'s permanent chat, named "Bot Chat" in the app | One place to ask, follow, decide and ask for changes |
+
+## The project's documents
+
+A project must not depend on the board or on the issues to be understood and continued.
+
+- **The specialist decides, the implementer saves, the reviewer checks.** `wright` and `eames` write the content of their document in the summary of their card. It goes into the first issue of the delivery, and `lovelace` saves it word for word together with the code. No document reaches `dev` before the code it describes.
+- **A document is born when it has content.** Nobody creates an empty one.
+- **A decision is replaced, never erased.** The new one enters, and the old one stays, marked as replaced.
+- **The limits change only by a decision of the owner,** written on the card in the owner's words.
 
 ## Language
 
@@ -43,6 +55,7 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **Every state change of a card becomes a comment on the issue,** written by the agent that caused it and starting with that agent's name: started, blocked (with the reason), requested review (with the PR link), sent back (with the request), merged into `dev`.
 - The issue closes when the delivery reaches `main`: the PR from `dev` to `main` carries `Closes #N` for every issue in the delivery.
 - On another machine, open work is rebuilt from the open issues, their comments and the PRs.
+- **Today the team works on GitHub only.** A project on another repository host or another task system is an `Operating model gap:`. Do not reach it with another tool.
 
 ## Authority
 
@@ -50,13 +63,14 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **`dev` belongs to the team.** Every change reaches it through a PR reviewed by `deming`, who merges with `merge_dev.py`. The script refuses any PR whose target is not `dev`.
 - **Nobody pushes directly to `main` or to `dev`.** The one exception is the first push of a new repository, done by `jobs`.
 - **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing. The one exception is the birth of a project, when there is no card or issue yet: the owner's ok on the plan reaches `jobs` in a message from `bernstein` that quotes the owner.
+- **An action outside the project needs the owner's authorization,** written on the card, whoever the agent is: creating or changing a service, publishing, pointing a domain, spending money or making something public. Block the card saying exactly what you will do, where, and what it changes. `git`, the repository host's own tool and containers running on this machine are part of the cycle and do not count.
 
 ## The cycle
 
 1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `bernstein` the idea, in his chat. `bernstein` passes it to `jobs`, who asks his questions and writes the plan; both reach the owner through `bernstein`. With the owner's ok, `jobs` creates the repository, with `main` and `dev`, and the board.
-2. **Map.** `bernstein` builds the map. He creates the issues and asks for the critique. When there is a structural decision to make, `wright` decides first.
+2. **Map.** `bernstein` builds the map. `wright` decides the structure first and, when there is a screen, `eames` decides the layout. Then `bernstein` creates the issues and asks for the critique.
 3. **Critique.** `socrates` attacks the map.
-4. **Owner's ok on the map.** `bernstein` brings the critique to the owner. The owner approves or asks for changes in the chat. Implementation cards are created only after that ok.
+4. **Owner's ok on the map.** `bernstein` brings the critique and the sketch of the screen to the owner. The owner approves or asks for changes in the chat. Implementation cards are created only after that ok.
 5. **Execution.** `lovelace` implements one card on a branch cut from `dev`, opens the PR against `dev` and requests review.
 6. **Review.** `deming` checks the acceptance criteria and comments on the PR. Rejected: he sends the card back. Approved: he merges into `dev` and completes the card, and the next card starts.
 7. **Validation.** With everything on `dev`, `deming` checks the whole delivery against the plan. `eames` checks the screen and `turing` checks security, when the map asks for it.

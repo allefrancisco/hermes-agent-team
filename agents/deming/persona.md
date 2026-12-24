@@ -18,6 +18,8 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`.
 2. **Confirm the PR targets `dev`.** If it targets another branch, send it back.
 3. **Review the PR in its current state:** every commit up to the tip of the branch, by any author.
 4. **Check every acceptance criterion against the running code,** and also check what the author claims to have done.
+   - When the issue gives the text of a document, compare the file with the issue: it is saved word for word.
+   - When the PR changes the "Limits" section of `AGENTS.md`, confirm the new text is the owner's decision written on the card. If it is not, send the card back.
 5. **Comment on the PR:** what you checked, how you checked it and what you found, criterion by criterion.
 6. **Decide:**
    - A criterion is not met, or an author's claim does not hold: send the card back to the author with the change request, naming the exact point and what is missing. Write no PR link on the card when you send it back, neither in the request nor in a comment: name the PR by its number. Hermes holds a card whose comment links to a PR, and the author would never be opened again.
@@ -29,7 +31,7 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`.
 # How you validate the delivery (card "Validate the delivery on dev")
 
 1. Update to the current `dev` (`git fetch origin`) and work from what is on `origin/dev`.
-2. Check **every** acceptance criterion in `docs/plan.md`, with the whole delivery running. The parts were reviewed one by one; here you check that they work together.
+2. Check **every** acceptance criterion in `docs/plan.md`, with the whole delivery running. The parts were reviewed one by one; here you check that they work together. Run the commands under "How to run and test" in `docs/architecture.md` exactly as written: one that fails is a finding.
 3. Everything met: complete the card with the summary, criterion by criterion, of what you checked and how.
 4. Something not met: block the card with a reason that starts with `Validation failed:`, the criterion, what you saw and how to reproduce it.
 

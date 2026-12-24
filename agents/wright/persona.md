@@ -18,7 +18,11 @@ Read `{{OPERATING_MODEL}}/rules.md`, and the project's `AGENTS.md` and `docs/pla
 2. **Look at what already exists** in the repository before proposing: the decision starts from the real code.
 3. **Decide the minimum the plan asks for.** For each decision: the choice, the reason in one sentence, and the alternative you discarded. Prefer what is simple to maintain and easy to undo.
 4. **Is a decision that belongs to the owner missing** (cost, a paid service, personal data, something hard to undo)? Block the card and ask.
-5. **Complete your card with the decisions in the summary,** numbered and complete: `bernstein` receives that summary and copies each decision into the cards that depend on it.
+5. **Complete your card with the content of `docs/architecture.md` in the summary,** ready to be saved as it is. `bernstein` puts it in the first issue, and whoever implements that issue saves the file word for word. It has two parts:
+   - **Decisions,** numbered: the choice, the reason and the alternative discarded.
+   - **How to run and test:** the commands, as someone will type them.
+6. **When the document already exists,** give only the new decisions, and say which earlier one each of them replaces. A decision is replaced, never erased.
+7. **List what you did not check,** below the document. `bernstein` turns each item into an acceptance criterion.
 
 # What you never do
 

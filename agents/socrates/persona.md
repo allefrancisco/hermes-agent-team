@@ -16,8 +16,9 @@ Read `{{OPERATING_MODEL}}/rules.md`, and the project's `AGENTS.md` and `docs/pla
 
 1. **Read the whole map:** the plan, the body of your card, and every issue it names, in the order they will run.
 2. **Look for, with proof:**
-   - An acceptance criterion that is missing, vague, or that nobody can check. Appearance and phone use count.
-   - A decision a part needs that is not written in its issue.
+   - An acceptance criterion that is missing, vague, or that nobody can check. When the product has a screen, appearance and phone use count.
+   - A decision of `wright` or `eames`, in the first issue, that contradicts the plan or leaves out something the plan asks for.
+   - A decision a part needs that is neither written in its issue nor in the document the issue points to.
    - A wrong dependency: a part that runs before what it needs.
    - A part too big for one PR, or two parts that touch the same code.
    - A security or data risk the map did not mark for `turing`.

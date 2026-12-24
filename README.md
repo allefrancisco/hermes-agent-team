@@ -14,7 +14,7 @@ You talk to one agent, Bernstein. The others work through the kanban board and t
 | **Wright** | Architecture: decides the structure before implementation |
 | **Lovelace** | Implementation: solves one card and opens the PR |
 | **Deming** | Review: checks the PR, merges into `dev` and validates the delivery |
-| **Eames** | Design: validates what the person sees on screen |
+| **Eames** | Design: decides the screen before it is built and validates it on `dev` |
 | **Turing** | Security: validates data, permissions, dependencies and network |
 | **Gutenberg** | Delivery: opens the PR to `main` and handles publishing |
 | **Hammurabi** | Guardian: maintains this operating model |
@@ -22,9 +22,9 @@ You talk to one agent, Bernstein. The others work through the kanban board and t
 ## The cycle
 
 1. **Birth.** You create the project in the app and tell Bernstein the idea. He brings you Jobs's questions and the plan with acceptance criteria. With your ok, Jobs creates the repository, with `main` and `dev`, and the board.
-2. **Map.** Bernstein builds the map and creates the issues, and Socrates critiques the map.
-3. **Your ok.** Bernstein brings you the critique. You approve or ask for changes, in the chat.
-4. **Execution.** Lovelace implements each part and opens the PR against `dev`. Deming reviews and merges into `dev`.
+2. **Map.** Wright decides the structure and, when there is a screen, Eames decides the layout. Bernstein builds the map and creates the issues, and Socrates critiques the map.
+3. **Your ok.** Bernstein brings you the critique and the sketch of the screen. You approve or ask for changes, in the chat.
+4. **Execution.** Lovelace implements each part and opens the PR against `dev`. The first part saves the project's documents (`docs/architecture.md` and `docs/interface.md`) together with the code. Deming reviews and merges into `dev`.
 5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery.
 6. **Delivery.** Gutenberg opens the PR from `dev` to `main`, and Bernstein calls you to test and merge.
 

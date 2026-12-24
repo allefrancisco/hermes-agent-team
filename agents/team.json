@@ -41,7 +41,7 @@
     "name": "eames",
     "display": "Eames",
     "model": "claude-sonnet-5-5",
-    "description": "Design: validates what the person sees on screen, on phone and desktop."
+    "description": "Design: decides the screen before it is built and validates what the person sees."
   },
   {
     "name": "turing",
