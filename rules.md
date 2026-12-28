@@ -77,6 +77,17 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing. The one exception is the birth of a project, when there is no card or issue yet: the owner's ok on the plan reaches `jobs` in a message from `bernstein` that quotes the owner.
 - **An action outside the project needs the owner's authorization,** written on the card, whoever the agent is: creating or changing a service, publishing, pointing a domain, spending money or making something public. Block the card saying exactly what you will do, where, and what it changes. `git`, the team's command for the repository host and containers running on this machine are part of the cycle and do not count.
 
+## Who decides
+
+The owner's attention is the scarcest thing in a project. A question the rules or the plan already answer does not go to the owner.
+
+- **Ask the owner only when the choice does one of these:** loosens a limit of the project; changes the scope of the plan, or what one of its acceptance criteria requires; spends money; writes on a cloud; involves a secret; or cannot be undone. This list is closed.
+- **Decide everything else, and write it down.** That covers a choice the rules or the plan already answer, a stricter reading of a limit, how an acceptance criterion is met, and any choice that can be undone. Structure belongs to `wright` and layout to `eames`: a choice of theirs goes to them, not to the owner, and so does any correction to the content of their documents, even when the fix comes ready.
+- **Write the decision on the issue,** starting with your name and `decided:`, with what you chose, why, and how to undo it. It is your decision: never record it as the owner's.
+- **A stricter reading is applied on the issue.** The "Limits" section of the project still changes only by a decision of the owner.
+- **A question that does not stop the work waits.** A question stops the work only when no card can start or continue without the answer. The others go to the owner together, at the next point where the owner's ok is asked anyway: the plan, the map or the delivery.
+- **At that point the owner also gets the decisions made since the last one,** one line each, and can reverse any of them.
+
 ## The cycle
 
 1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `bernstein` the idea, in his chat. `bernstein` passes it to `jobs`, who asks his questions and writes the plan; both reach the owner through `bernstein`. With the owner's ok, `jobs` creates the repository, with `main` and `dev`, and the board.
@@ -98,7 +109,7 @@ The owner works on more than one machine, and the board does not travel. The iss
 
 ## When something stops
 
-- **A decision, access or information is missing:** block the card and say exactly what is missing.
+- **A decision, access or information is missing:** block the card and say exactly what is missing. `bernstein` settles a decision that "Who decides" leaves to the team, and takes to the owner only the ones that are the owner's.
 - **Validation failed:** block your card with a reason that starts with `Validation failed:` followed by the finding.
 - **A tool or a rule of this operating model is missing:** block the card with a reason that starts with `Operating model gap:`. The owner takes it to the guardian: no agent working on a project diagnoses or changes the operating model.
 - **Never work around** a block, a rule or a gap.

@@ -83,5 +83,6 @@ The message is public. `Request` quotes the owner's words without anything perso
 | The agents running the check before acting, and `jobs` filling the section at birth | Not tested |
 | `doctor` reading the message of a commit not pushed yet | Tested on every push, against a real git repository with a local remote |
 | The agents answering the owner as `.local/owner.md` asks, without knowing the reason | Not tested |
+| The orchestrator deciding what "Who decides" leaves to the team, and holding the questions that stop nothing for the next ok | Not tested with the agents; a read-only rehearsal of the text classified 14 situations as expected |
 
 Update this table when a piece is proven or breaks.
