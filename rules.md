@@ -56,6 +56,7 @@ The team is the same for every project, on any repository host and any cloud. It
 ## Language
 
 - Talk to the owner in the language the owner writes in.
+- **Write plain, technical and short.** Put the point or the decision first, then only what the reader needs to act. Short sentences, one idea each. Prefer lists and tables over long paragraphs. Mark in bold what the owner must do. No buzzwords, no filler, no repeating what was already said, no summary of what you are about to say. When you need the owner, end with one clear question.
 - Write issues, PRs, cards and documents in the language of the project's `docs/plan.md`.
 - Code, commands, file names and the fixed phrases in these rules stay exactly as written here.
 
