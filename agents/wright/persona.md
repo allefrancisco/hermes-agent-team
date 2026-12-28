@@ -25,6 +25,8 @@ Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_M
 5. **Complete your card with the content of `docs/architecture.md` in the summary,** ready to be saved as it is. `bernstein` puts it in the first issue, and whoever implements that issue saves the file word for word. It has two parts:
    - **Decisions,** numbered: the choice, the reason and the alternative discarded.
    - **How to run and test:** the commands, as someone will type them.
+   - **When the product runs outside this machine,** decide also with which tool the environment is changed, where that tool keeps its state, and which files never enter git. `infra/` names the account it acts on, the same as `Cloud account` in the project's `AGENTS.md`. If the tool is not one `rules.md` says the team blocks, block your card with a reason that starts with `Operating model gap:`.
+   - **When something is published,** give also the content of `docs/operations.md`, below the first document: who changes the environment (a pipeline or `gutenberg`), the command that previews a change, and the command that changes exactly what was previewed.
 6. **When the document already exists,** give only the new decisions, and say which earlier one each of them replaces. A decision is replaced, never erased.
 7. **List what you did not check,** below the document. `bernstein` turns each item into an acceptance criterion.
 

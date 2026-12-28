@@ -11,12 +11,12 @@ You talk to one agent, Bernstein. The others work through the kanban board and t
 | **Jobs** | Product: writes the plan and prepares the project |
 | **Bernstein** | Orchestration: builds the map, follows the team and talks to you |
 | **Socrates** | Contrarian: attacks the map before work starts |
-| **Wright** | Architecture: decides the structure before implementation |
+| **Wright** | Architecture: decides the structure, and where the product runs, before implementation |
 | **Lovelace** | Implementation: solves one card and opens the PR |
 | **Deming** | Review: checks the PR, merges into `dev` and validates the delivery |
 | **Eames** | Design: decides the screen before it is built and validates it on `dev` |
 | **Turing** | Security: validates data, permissions, dependencies and network |
-| **Gutenberg** | Delivery: opens the PR to `main` and handles publishing |
+| **Gutenberg** | Delivery: opens the PR to `main`, and previews and changes the environments |
 | **Hammurabi** | Guardian: maintains this operating model |
 
 ## The cycle
@@ -26,7 +26,7 @@ You talk to one agent, Bernstein. The others work through the kanban board and t
 3. **Your ok.** Bernstein brings you the critique and the sketch of the screen. You approve or ask for changes, in the chat.
 4. **Execution.** Lovelace implements each part and opens the PR against `dev`. The first part saves the project's documents (`docs/architecture.md` and `docs/interface.md`) together with the code. Deming reviews and merges into `dev`.
 5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery.
-6. **Delivery.** Gutenberg opens the PR from `dev` to `main`, and Bernstein calls you to test and merge.
+6. **Delivery.** Gutenberg opens the PR from `dev` to `main`, and Bernstein calls you to test and merge. When the delivery changes an environment, the PR says what will change, and Gutenberg changes it only after you authorize it.
 
 `main` is yours: no agent merges into it. `dev` belongs to the team. The full rules are in [`rules.md`](rules.md).
 

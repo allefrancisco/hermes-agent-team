@@ -9,12 +9,12 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | `jobs` | Product: writes the plan and prepares the project |
 | `bernstein` | Orchestration: builds the map, follows the team and talks to the owner |
 | `socrates` | Contrarian: attacks the map before work starts |
-| `wright` | Architecture: decides the structure before implementation |
+| `wright` | Architecture: decides the structure, and where the product runs, before implementation |
 | `lovelace` | Implementation: solves one card and opens the PR |
 | `deming` | Review: checks the PR, merges into `dev` and validates the delivery |
 | `eames` | Design: decides the screen before it is built and validates it on `dev` |
 | `turing` | Security: validates data, permissions, dependencies and network |
-| `gutenberg` | Delivery: opens the PR to `main` and handles publishing |
+| `gutenberg` | Delivery: opens the PR to `main`, and previews and changes the environments |
 | `hammurabi` | Guardian: maintains this operating model |
 
 ## Where each thing lives
@@ -37,7 +37,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 
 A project must not depend on the board or on the issues to be understood and continued.
 
-- **The specialist decides, the implementer saves, the reviewer checks.** `wright` and `eames` write the content of their document in the summary of their card. It goes into the first issue of the delivery, and `lovelace` saves it word for word together with the code. No document reaches `dev` before the code it describes.
+- **The specialist decides, the implementer saves, the reviewer checks.** `wright` and `eames` write the content of their document in the summary of their card. It goes into the first issue of the delivery, and `lovelace` saves it word for word together with the code. The content of `docs/operations.md` comes from `wright` the same way. No document reaches `dev` before the code it describes.
 - **A document is born when it has content.** Nobody creates an empty one.
 - **A decision is replaced, never erased.** The new one enters, and the old one stays, marked as replaced.
 - **The limits change only by a decision of the owner,** written on the card in the owner's words.
@@ -88,6 +88,16 @@ The owner's attention is the scarcest thing in a project. A question the rules o
 - **A question that does not stop the work waits.** A question stops the work only when no card can start or continue without the answer. The others go to the owner together, at the next point where the owner's ok is asked anyway: the plan, the map or the delivery.
 - **At that point the owner also gets the decisions made since the last one,** one line each, and can reverse any of them.
 
+## Environments
+
+An environment is wherever the product runs outside this machine. The files that describe one live in `infra/`.
+
+- **`wright` decides where the product runs,** with which tool the environment is changed and where that tool keeps its state.
+- **`infra/` is code.** `lovelace` writes it and `deming` reviews it, like any other card. Writing and reviewing touch no cloud: check with what needs no account.
+- **Only `gutenberg` previews and changes an environment.** The summary of the preview goes into the PR to `main`. He changes only with the owner's authorization written on the card, and only what the authorized summary shows. The owner's merge is not that authorization. Where a pipeline changes the environment, he does not.
+- **A summary, or the reason of a failure, carries names and counts,** with what is destroyed first, and the account the tool acted on. Never a value: where a value would go, write the name of its field. Never paste the output of the tool into an issue, a PR or a card. The tool's state never enters git.
+- **The team blocks the commands of Terraform that change an environment.** A project that needs another tool to change one is an `Operating model gap:`, raised before its first implementation card.
+
 ## The cycle
 
 1. **Birth.** The owner creates the project in the app (name, folder and the agents that can see it) and tells `bernstein` the idea, in his chat. `bernstein` passes it to `jobs`, who asks his questions and writes the plan; both reach the owner through `bernstein`. With the owner's ok, `jobs` creates the repository, with `main` and `dev`, and the board.
@@ -97,13 +107,13 @@ The owner's attention is the scarcest thing in a project. A question the rules o
 5. **Execution.** `lovelace` implements one card on a branch cut from `dev`, opens the PR against `dev` and requests review.
 6. **Review.** `deming` checks the acceptance criteria and comments on the PR. Rejected: he sends the card back. Approved: he merges into `dev` and completes the card, and the next card starts.
 7. **Validation.** With everything on `dev`, `deming` checks the whole delivery against the plan. `eames` checks the screen and `turing` checks security, when the map asks for it.
-8. **Delivery.** `gutenberg` opens the PR from `dev` to `main`, with the validation summary. `bernstein` calls the owner, who tests and merges. The delivery is done.
+8. **Delivery.** `gutenberg` opens the PR from `dev` to `main`, with the validation summary. `bernstein` calls the owner, who tests and merges. When the delivery creates or changes an environment, `gutenberg` then publishes it, with the owner's authorization. The delivery is done.
 
 **Whoever finishes reports.** Every card that finishes or stops wakes `bernstein`, in his chat. He decides what happens next, and he is the one who calls the owner.
 
 **Every card starts from a clean context.** Hermes opens a new session each time an agent picks up a card: you remember nothing from earlier cards or earlier runs. The card, its issue, the PR and the repository are all you know, so write on them whatever the next agent, or your own next run, will need.
 
-**Done means merged into `main`.**
+**Done means merged into `main` and, when the delivery has a "Publish" card, published.**
 
 **One card at a time, until the owner allows parallel work.**
 

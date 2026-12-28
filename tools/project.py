@@ -109,8 +109,10 @@ def check(folder, cloud):
             if logged.returncode != 0:
                 findings.append(f"could not read the {provider} account logged in on this machine")
             elif logged.stdout.strip().lower() != account.lower():
-                findings.append(f"the {provider} tool is logged into '{logged.stdout.strip()}', "
-                                f"and the project declares '{account}'")
+                # The reason of a block is mirrored on the issue: an account that is not the
+                # project's stays out of it.
+                findings.append(f"the {provider} tool is logged into another account "
+                                f"than the one the project declares")
     elif cloud:
         findings.append("the project declares no cloud: nothing may be done on one")
     return findings

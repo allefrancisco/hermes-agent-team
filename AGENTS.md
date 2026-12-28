@@ -83,6 +83,9 @@ The message is public. `Request` quotes the owner's words without anything perso
 | The agents running the check before acting, and `jobs` filling the section at birth | Not tested |
 | `doctor` reading the message of a commit not pushed yet | Tested on every push, against a real git repository with a local remote |
 | The agents answering the owner as `.local/owner.md` asks, without knowing the reason | Not tested |
+| The blocks on the commands that change an environment: destroying in every agent, changing in all but the delivery agent | The installation is tested against a fake Hermes on every push. The patterns were tried once against Hermes' own matcher, with the command alone, after `cd`, with a variable in front, in a subshell and by its full path; no agent has been stopped by them yet |
+| A delivery that creates or changes an environment: `infra/` written and reviewed without touching a cloud, the preview in the PR to `main`, the card "Publish" | Not tested |
+| The delivery agent changing an environment only with the owner's authorization on the card, and only what was previewed | Not tested |
 | The orchestrator deciding what "Who decides" leaves to the team, and holding the questions that stop nothing for the next ok | Not tested with the agents; a read-only rehearsal of the text classified 14 situations as expected |
 
 Update this table when a piece is proven or breaks.

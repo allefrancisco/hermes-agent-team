@@ -96,12 +96,17 @@ class PortabilityTest(unittest.TestCase):
             self.assertEqual(config["model.default"], agent["model"])
             self.assertIn("gh pr merge", config["approvals.deny"])
             self.assertIn("az repos pr update", config["approvals.deny"])
+            self.assertIn("terraform* destroy*", config["approvals.deny"])
+            (self.assertNotIn if agent.get("changes_cloud") else self.assertIn)(
+                "terraform* apply*", config["approvals.deny"], f"{agent['name']}: who changes an environment")
             self.assertEqual(config["compression.enabled"], "true")
             self.assertEqual(config["security.protected_instruction_files"],
                              "false" if agent.get("writes_instruction_files") else "true")
         free = [a["name"] for a in self.team if a.get("writes_instruction_files")]
         self.assertEqual(free, ["jobs", "lovelace"],
                          "only the agents that write a project's AGENTS.md do it without asking")
+        self.assertEqual([a["name"] for a in self.team if a.get("changes_cloud")], ["gutenberg"],
+                         "only the delivery agent changes an environment")
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
@@ -295,7 +300,8 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual(self.box.tool("project.py", "check", other).returncode, 0, "without --cloud the account is not read")
         result = self.box.tool("project.py", "check", "--cloud", other)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("is logged into '111111111111'", result.stdout)
+        self.assertIn("is logged into another account", result.stdout)
+        self.assertNotIn("111111111111", result.stdout, "an account that is not the project's is not printed")
         not_logged = self.project(**{"Cloud": "gcp", "Cloud account": "p", "Cloud region": "r"})
         self.assertIn("could not read the gcp account", self.box.tool("project.py", "check", "--cloud", not_logged).stdout)
         none = self.box.tool("project.py", "check", "--cloud", self.project())

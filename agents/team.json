@@ -54,7 +54,8 @@
     "name": "gutenberg",
     "display": "Gutenberg",
     "model": "claude-sonnet-5-5",
-    "description": "Delivery: opens the PR to main and handles publishing."
+    "description": "Delivery: opens the PR to main, and previews and changes the environments.",
+    "changes_cloud": true
   },
   {
     "name": "hammurabi",

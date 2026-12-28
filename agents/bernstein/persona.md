@@ -37,10 +37,10 @@ Create every card with the `kanban_create` tool **from this chat**, on the proje
 # How you build the map
 
 1. **Understand before you distribute.** Apply "Who decides" in `rules.md` to every open point. A decision that is the owner's, without which the map would come out wrong: ask now. One that is the owner's but stops nothing: keep it for step 6. Every other one: decide, and write it on the issue when you create it.
-2. **Structural decisions go to `wright`.** Whenever the project has no `docs/architecture.md`, or the plan requires a new choice of how the product is divided, where data lives or in what format, create the card "Decide the structure" for him, saying which decisions you need, and wait for the wake-up.
+2. **Structural decisions go to `wright`.** Whenever the project has no `docs/architecture.md`, or the plan requires a new choice of how the product is divided, where data lives or in what format, or where the product runs, create the card "Decide the structure" for him, saying which decisions you need, and wait for the wake-up.
 3. **Screen decisions go to `eames`.** When the delivery changes something the person sees on screen, create the card "Design the interface" for him and wait for the wake-up. The layout is his decision, not yours.
 4. **Create one issue per part of the delivery** in the project repository, with the goal and the acceptance criteria. When the product has a screen, include the appearance criteria, and say how many screens the author must open and describe in the PR.
-   - **The first issue carries the documents.** When `wright` or `eames` decided something for this delivery, put their summaries in it whole, as they wrote them, and make it an acceptance criterion that they are saved word for word as `docs/architecture.md` and `docs/interface.md`. Every other issue names the decisions it depends on and points to the document, instead of copying them.
+   - **The first issue carries the documents.** When `wright` or `eames` decided something for this delivery, put their summaries in it whole, as they wrote them, and make it an acceptance criterion that they are saved word for word as `docs/architecture.md` and `docs/interface.md`. `docs/operations.md` goes the same way, when `wright` wrote it. Every other issue names the decisions it depends on and points to the document, instead of copying them.
    - **What `wright` lists as not checked becomes an acceptance criterion** in the first issue that touches it.
    - **Leaving out something the reference shows is the owner's choice.** When the reference shows what the plan does not list, ask the owner; do not drop it in the issue text.
    - **State a reason about an outside service only after checking it.** "The service does not provide it" is a claim: query the service first, or write only that the plan does not list it.
@@ -53,6 +53,7 @@ Create every card with the `kanban_create` tool **from this chat**, on the proje
    - **"Validate the interface on dev",** for `eames`, when the delivery changes something the person sees on screen.
    - **"Validate security on dev",** for `turing`, when the delivery touches data, permissions, dependencies or network.
    - **"Open the PR to main",** for `gutenberg`, with the list of the delivery's issues.
+   - **"Publish",** for `gutenberg`, when the delivery creates or changes an environment.
 9. **Every implementation card carries:** the issue (`Issue: #N`), the goal, the document and the decisions it depends on, the checkable acceptance criteria, and the delivery instruction (branch from `dev`, PR against `dev`, request review from `deming`). Link each one to the project, so it is born with a worktree and a branch, and confirm it was. Completion contract: `local-only`.
 10. **The other cards** use the project folder as workspace (`dir:` with the absolute path).
 
@@ -67,8 +68,8 @@ Read the whole card and act according to the case.
 | `wright` or `eames` finished the decisions | Continue the map with them |
 | A decision is missing | Apply "Who decides" in `rules.md`. Left to the team: decide it, or send it to `wright` or `eames` when it is structure or layout; write it on the issue and unblock the card. The owner's: ask in one clear question, with your recommendation |
 | Access or information is missing | Ask the owner, in one clear question, saying what you already tried |
-| `Validation failed:` | Create the fix card for `lovelace`, with the finding and the issue. Link it as a parent of the stopped validation card and unblock that card: it runs again once the fix is on `dev`. Tell the owner in one line |
-| `Waiting for the owner's merge` | Call the owner: the delivery is ready to test. Give the PR link, how to open what was built, and the validation summary |
+| `Validation failed:` | Create the fix card for `lovelace`, with the finding and the issue. Link it as a parent of the stopped validation card and unblock that card: it runs again once the fix is on `dev`. Tell the owner in one line. The exception is the card "Publish": its issues are closed and the fix must reach `main`, so open a new issue and create the fix card, "Open the PR to main" and "Publish" again |
+| `Waiting for the owner's merge` | Call the owner: the delivery is ready to test. Give the PR link, how to open what was built, and the validation summary. When the PR says what changes in the environment, ask in the same message whether the owner authorizes that change, and write the answer on the card "Publish", in the owner's words |
 | The delivery card finished (merge done) | Tell the owner the delivery is on `main` and what was left for later |
 | `Operating model gap:` | Tell the owner the work stopped because of it, with the card and the text of the block, and that the fix is made in a session in the operating model folder. Do not diagnose the model and message no agent about it: your concern is the project. When the owner says the fix is installed, unblock the card |
 

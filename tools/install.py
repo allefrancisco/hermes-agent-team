@@ -18,6 +18,7 @@ Running it again is safe: it reapplies what is in this folder.
 Exit 0: everything applied. Exit 1: a step failed, listed on screen.
 """
 
+import json
 import re
 import shutil
 import sys
@@ -32,11 +33,16 @@ BRIDGE = "sync_merges.py"
 # The merge into dev goes through merge_dev.py, which refuses any other target.
 # On Azure DevOps the agents reach pull requests through repo.py only: completing, voting,
 # changing a policy and the raw API calls are blocked.
-DENY = ('["gh pr merge*", "gh pr review*", "gh api*pulls*merge*", "git push*--force*", '
-        '"git push* -f*", "git push*:main*", "git push*:master*", "git push origin main*", '
-        '"git push origin master*", "gh repo delete*", '
-        '"az repos pr update*", "az repos pr set-vote*", "az repos pr reviewer*", "az repos pr policy*", '
-        '"az repos policy*", "az repos delete*", "az devops invoke*", "az rest*"]')
+# Hermes does not treat a cloud command as dangerous, so the commands that change an
+# environment are blocked here: destroying, in every agent; changing, in every agent that
+# team.json does not mark with changes_cloud.
+DENY = ["gh pr merge*", "gh pr review*", "gh api*pulls*merge*", "git push*--force*",
+        "git push* -f*", "git push*:main*", "git push*:master*", "git push origin main*",
+        "git push origin master*", "gh repo delete*",
+        "az repos pr update*", "az repos pr set-vote*", "az repos pr reviewer*", "az repos pr policy*",
+        "az repos policy*", "az repos delete*", "az devops invoke*", "az rest*",
+        "terraform* destroy*", "terraform*-destroy*"]
+DENY_CHANGE = ["terraform* apply*", "terraform* import*"]
 
 failures = []
 
@@ -118,7 +124,8 @@ def install_agent(agent, default):
     soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")) + owner_note(), encoding="utf-8")
 
     step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", agent["model"]))
-    step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", DENY))
+    step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", json.dumps(
+        DENY + ([] if agent.get("changes_cloud") else DENY_CHANGE))))
     # A new agent is born with compression off: a long card would hit the context limit and stop.
     step(f"{name}: compression", hermes("-p", name, "config", "set", "compression.enabled", "true"))
     # Hermes asks a person before any write to AGENTS.md. A card has nobody to answer, and at
