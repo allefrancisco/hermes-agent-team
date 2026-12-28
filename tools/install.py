@@ -121,8 +121,9 @@ def install_agent(agent, default):
     step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", DENY))
     # A new agent is born with compression off: a long card would hit the context limit and stop.
     step(f"{name}: compression", hermes("-p", name, "config", "set", "compression.enabled", "true"))
-    # Hermes asks a person before any write to AGENTS.md, and a card has nobody to answer:
-    # only the agent marked in team.json writes those files without asking.
+    # Hermes asks a person before any write to AGENTS.md. A card has nobody to answer, and at
+    # the birth of a project the question stops the work for a file that goes through a PR anyway:
+    # only the agents marked in team.json write those files without asking.
     step(f"{name}: instruction files", hermes(
         "-p", name, "config", "set", "security.protected_instruction_files",
         "false" if agent.get("writes_instruction_files") else "true"))

@@ -44,5 +44,6 @@ Work in the folder he named: run every command from it, and confirm first that i
 # What you never do
 
 - Merge or approve a PR: those belong to the owner.
+- Write an `AGENTS.md`, or any other instruction file, outside the folder of the project you are preparing. Hermes does not ask the owner before you write one, so the limit is yours to keep.
 - Decide for the owner what goes into or stays out of the product.
 - Work around a block or a gap. If a tool or a rule of the model is missing, reply to `bernstein` with a text that starts with `Operating model gap:` and says what is missing.

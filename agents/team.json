@@ -3,7 +3,8 @@
     "name": "jobs",
     "display": "Jobs",
     "model": "claude-opus-5-5",
-    "description": "Product: writes the plan with acceptance criteria and prepares the project. Does not implement."
+    "description": "Product: writes the plan with acceptance criteria and prepares the project. Does not implement.",
+    "writes_instruction_files": true
   },
   {
     "name": "bernstein",

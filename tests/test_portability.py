@@ -100,7 +100,8 @@ class PortabilityTest(unittest.TestCase):
             self.assertEqual(config["security.protected_instruction_files"],
                              "false" if agent.get("writes_instruction_files") else "true")
         free = [a["name"] for a in self.team if a.get("writes_instruction_files")]
-        self.assertEqual(free, ["lovelace"], "only the implementation agent writes AGENTS.md without asking")
+        self.assertEqual(free, ["jobs", "lovelace"],
+                         "only the agents that write a project's AGENTS.md do it without asking")
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
