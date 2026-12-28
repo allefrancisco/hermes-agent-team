@@ -103,6 +103,44 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
+    def test_install_keeps_the_owners_hermes_out_of_the_agents(self):
+        def skill(folder, name):
+            (folder / "skills" / "any" / name).mkdir(parents=True)
+            (folder / "skills" / "any" / name / "SKILL.md").write_text(name, encoding="utf-8")
+
+        home, agent = self.box.home, self.box.home / "profiles" / self.team[0]["name"]
+        for folder in (home, agent):  # an agent born as a copy of the owner's profile
+            skill(folder, "shipped")
+            skill(folder, "owners-own")
+            (folder / "skills" / ".bundled_manifest").write_text("shipped:0\n", encoding="utf-8")
+            (folder / "memories").mkdir()
+            (folder / "memories" / "MEMORY.md").write_text("the owner's notes", encoding="utf-8")
+        skill(agent, "learned-by-the-agent")
+        (agent / "config.yaml").write_text("memory:\n  provider: shared\n", encoding="utf-8")
+
+        before = self.box.tool("doctor.py").stdout
+        for finding in ("holds the owner's skill 'owners-own'", "copy of the owner's MEMORY.md",
+                        "shares the memory service 'shared'"):
+            self.assertIn(finding, before)
+        self.assertNotIn("learned-by-the-agent", before)
+
+        result = self.box.tool("install.py")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        kept = sorted(p.parent.name for p in agent.rglob("SKILL.md"))
+        self.assertEqual(kept, ["learned-by-the-agent", "shipped"])
+        self.assertFalse((agent / "memories" / "MEMORY.md").exists())
+        self.assertTrue((home / "skills" / "any" / "owners-own" / "SKILL.md").is_file(), "the owner's profile is untouched")
+        self.assertTrue((home / "memories" / "MEMORY.md").is_file(), "the owner's profile is untouched")
+        state = self.box.state()
+        for created in state["created"]:
+            self.assertFalse([a for a in created if a.startswith("--clone")], "an agent must not be born as a copy")
+        for member in self.team:
+            config = state["config"][member["name"]]
+            self.assertEqual(config["memory.provider"], "")
+            self.assertEqual(config["memory.memory_enabled"], "false")
+            self.assertEqual(config["memory.user_profile_enabled"], "false")
+        self.assertNotIn("holds", self.box.tool("doctor.py").stdout)
+
     def test_the_routine_bridge_runs_from_outside_the_clone(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)
         bridge = self.box.home / "scripts" / self.box.state()["cron"][0]["script"]

@@ -7,7 +7,9 @@ Usage:
 
 For each agent in agents/team.json: creates the agent if it does not exist and
 writes its persona, display name, description, model, icon, command blocks,
-automatic context compression and the protection of instruction files. Then turns off the board's automatic
+automatic context compression and the protection of instruction files. It also
+keeps the owner's own Hermes out of the agent: it removes the skills and the
+memory copied from the owner's profile and turns the shared memory off. Then turns off the board's automatic
 decomposition and creates the routine that completes the delivery card when
 the owner merges.
 
@@ -21,7 +23,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from common import ROOT, hermes, team
+from common import ROOT, copied_memory, copied_skills, hermes, profile_dir, team
 
 ROUTINE = "Sync merges with the board"
 BRIDGE = "sync_merges.py"
@@ -41,13 +43,19 @@ def step(label, result):
     return result.returncode == 0
 
 
-def profile_dir(name):
-    """The agent's folder, read from Hermes itself (its place changes with the system)."""
-    shown = hermes("profile", "show", name)
-    for line in shown.stdout.splitlines():
-        if line.strip().startswith("Path:"):
-            return Path(line.split(":", 1)[1].strip())
-    return None
+def isolate(name, folder, default):
+    """Keep the owner's own Hermes out of the agent: no skill, memory or memory
+    service of the owner reaches the team. What the agent saved by itself stays."""
+    for skill, path in sorted(copied_skills(folder, default).items()):
+        shutil.rmtree(path)
+        print(f"{name}: removed the owner's skill '{skill}'")
+    for path in copied_memory(folder, default):
+        path.unlink()
+        print(f"{name}: removed the copy of the owner's {path.name}")
+    # The agent works from the card, the issue and the repository: no memory crosses projects.
+    step(f"{name}: memory service", hermes("-p", name, "config", "set", "memory.provider", ""))
+    step(f"{name}: memory", hermes("-p", name, "config", "set", "memory.memory_enabled", "false"))
+    step(f"{name}: owner profile", hermes("-p", name, "config", "set", "memory.user_profile_enabled", "false"))
 
 
 def render(text):
@@ -68,18 +76,22 @@ def set_display_name(folder, shown):
     meta.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def install_agent(agent):
+def install_agent(agent, default):
     name = agent["name"]
     source = ROOT / "agents" / name
     folder = profile_dir(name)
     if folder is None:
-        if not step(f"{name}: create", hermes("profile", "create", name, "--clone", "--no-alias")):
+        # No --clone: that would copy the owner's skills, memory and settings into the agent.
+        if not step(f"{name}: create", hermes("profile", "create", name, "--no-alias")):
             return
         folder = profile_dir(name)
         print(f"{name}: created")
     if folder is None or not folder.is_dir():
         failures.append(f"{name}: could not find the agent's folder")
         return
+
+    if default is not None and folder != default:
+        isolate(name, folder, default)
 
     soul = folder / "SOUL.md"
     if soul.is_symlink():
@@ -136,8 +148,9 @@ def main():
     if hermes("--version").returncode != 0:
         print("the hermes command was not found: install Hermes first", file=sys.stderr)
         sys.exit(1)
+    default = profile_dir("default")
     for agent in team():
-        install_agent(agent)
+        install_agent(agent, default)
     # The orchestrator builds the map: the board does not decompose a card by itself.
     step("board: automatic decomposition", hermes("config", "set", "kanban.auto_decompose", "false"))
     install_routine()

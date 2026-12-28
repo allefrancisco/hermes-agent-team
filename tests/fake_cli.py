@@ -49,6 +49,8 @@ def hermes(args, state):
         return 0
     if args[:2] == ["profile", "create"]:
         (home / "profiles" / args[2]).mkdir(parents=True)
+        state.setdefault("created", []).append(args[2:])
+        save(state)
         return 0
     if args[:2] == ["profile", "describe"]:
         text = option(args, "--text")

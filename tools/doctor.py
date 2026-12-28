@@ -14,6 +14,8 @@ portability rules, which hold for Windows, Linux and macOS:
 The proof that the scripts run on the three systems is the tests/ folder,
 which continuous integration runs on every push. Only the rules that can be
 checked by reading the files live here.
+Where the team is installed on this machine, it also checks that no agent
+holds a skill or a memory of the owner's own Hermes, nor shares its memory service.
 Exit 0: all good. Exit 1: there are findings, listed on screen.
 """
 
@@ -22,7 +24,7 @@ import py_compile
 import re
 import sys
 
-from common import ROOT, run, team
+from common import ROOT, copied_memory, copied_skills, profile_dir, run, team
 
 KNOWN_MARKS = {"{{OPERATING_MODEL}}", "{{PYTHON}}"}
 MACHINE_PATH = re.compile(r"/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\", re.IGNORECASE)
@@ -135,12 +137,41 @@ def check_files():
         findings.append("continuous integration is missing in .github/workflows/")
 
 
+def memory_service(folder):
+    """The external memory service named in the agent's settings, or an empty string."""
+    config = folder / "config.yaml"
+    if not config.is_file():
+        return ""
+    block = re.search(r"^memory:\n((?:[ \t]+.*\n?)*)", config.read_text(encoding="utf-8"), re.MULTILINE)
+    found = re.search(r"^[ \t]+provider:[ \t]*(.*)$", block.group(1), re.MULTILINE) if block else None
+    return found.group(1).strip().strip("'\"") if found else ""
+
+
+def check_installed():
+    """Where the team is installed: nothing of the owner's own Hermes lives in an agent."""
+    default = profile_dir("default")
+    if default is None:
+        return
+    for agent in team():
+        folder = profile_dir(agent["name"])
+        if folder is None or folder == default:
+            continue
+        for skill in sorted(copied_skills(folder, default)):
+            findings.append(f"{agent['name']}: holds the owner's skill '{skill}'; run install.py")
+        for path in copied_memory(folder, default):
+            findings.append(f"{agent['name']}: holds a copy of the owner's {path.name}; run install.py")
+        service = memory_service(folder)
+        if service:
+            findings.append(f"{agent['name']}: shares the memory service '{service}'; run install.py")
+
+
 def main():
     if len(sys.argv) > 1:
         print(__doc__)
         sys.exit(0 if sys.argv[1] in ("-h", "--help") else 1)
     check_team()
     check_files()
+    check_installed()
     for program in ("hermes", "gh", "git"):
         if run(program, "--version").returncode != 0:
             print(f"warning: the program '{program}' was not found on this machine")
