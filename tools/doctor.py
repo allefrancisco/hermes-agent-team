@@ -14,7 +14,8 @@ portability rules, which hold for Windows, Linux and macOS:
 The proof that the scripts run on the three systems is the tests/ folder,
 which continuous integration runs on every push. Only the rules that can be
 checked by reading the files live here.
-Where the team is installed on this machine, it also checks that no agent
+It also reads the message of every commit not pushed yet, for a private name or
+a machine path. Where the team is installed on this machine, it also checks that no agent
 holds a skill or a memory of the owner's own Hermes, nor shares its memory service.
 Exit 0: all good. Exit 1: there are findings, listed on screen.
 """
@@ -147,6 +148,20 @@ def memory_service(folder):
     return found.group(1).strip().strip("'\"") if found else ""
 
 
+def check_messages():
+    """The message of every commit not pushed yet: it is public the moment it is pushed."""
+    listed = run("git", "log", "@{upstream}..HEAD", "--format=%h %B", cwd=str(ROOT))
+    if listed.returncode != 0:  # not a repository, or a branch that follows no remote one
+        return
+    names = private_names()
+    for line in listed.stdout.splitlines():
+        if MACHINE_PATH.search(line):
+            findings.append("commit message not pushed yet: machine path")
+        for name in names:
+            if name.lower() in line.lower():
+                findings.append(f"commit message not pushed yet: private name '{name}'")
+
+
 def check_installed():
     """Where the team is installed: nothing of the owner's own Hermes lives in an agent."""
     default = profile_dir("default")
@@ -171,6 +186,7 @@ def main():
         sys.exit(0 if sys.argv[1] in ("-h", "--help") else 1)
     check_team()
     check_files()
+    check_messages()
     check_installed()
     for program in ("hermes", "git"):
         if run(program, "--version").returncode != 0:

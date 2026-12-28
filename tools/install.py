@@ -80,7 +80,7 @@ def owner_note():
     if not text:
         return ""
     return ("\n\n# The owner of this machine\n\n"
-            "Private. It shapes how you talk to the owner. Never write it, or the reason behind it, "
+            "Private. It shapes how you talk to the owner. Never write it "
             "in a project, an issue, a pull request, a card or a commit.\n\n" + text + "\n")
 
 

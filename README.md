@@ -90,7 +90,8 @@ The agents talk to you in the language you write in.
 - **Icons:** `agents/<name>/avatar.png`, a square PNG.
 - **Rules of the cycle:** [`rules.md`](rules.md).
 
-- **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona.
+- **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona. Write only how to answer you, never the reason or any personal data.
+- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the model, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. How the agents answer you survives an update only in `.local/owner.md`.
 
 After a change, run `python tools/doctor.py` and `python tools/install.py`.
 

@@ -321,6 +321,32 @@ class PortabilityTest(unittest.TestCase):
             self.assertIn("Never write it", soul)
         self.assertIn(".local/", (REPO / ".gitignore").read_text(encoding="utf-8"))
 
+    def test_doctor_reads_the_message_of_a_commit_not_pushed_yet(self):
+        clone, remote = self.box.clone, Path(self.tmp.name) / "remote.git"
+        finding = "commit message not pushed yet: private name 'secretword'"
+
+        def git(*args):
+            done = subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
+                                  cwd=clone, text=True, capture_output=True, encoding="utf-8", errors="replace")
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+        self.assertNotIn("commit message", self.box.tool("doctor.py").stdout, "no repository: the check is skipped")
+        (clone / ".local").mkdir()
+        (clone / ".local" / "names.txt").write_text("secretword\n", encoding="utf-8")
+        (clone / ".gitignore").write_text(".local/\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, capture_output=True)
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-q", "-m", "first")
+        self.assertNotIn("commit message", self.box.tool("doctor.py").stdout, "no upstream: the check is skipped")
+        git("remote", "add", "origin", str(remote))
+        git("push", "-q", "-u", "origin", "main")
+
+        git("commit", "-q", "--allow-empty", "-m", "fix: answer short\n\nRequest: \"because of SecretWord\"")
+        self.assertIn(finding, self.box.tool("doctor.py").stdout)
+        git("commit", "-q", "--amend", "--allow-empty", "-m", "fix: answer short")
+        self.assertNotIn("commit message", self.box.tool("doctor.py").stdout)
+
     def test_the_routine_bridge_runs_from_outside_the_clone(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)
         bridge = self.box.home / "scripts" / self.box.state()["cron"][0]["script"]
