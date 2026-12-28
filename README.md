@@ -85,13 +85,14 @@ The agents talk to you in the language you write in.
 
 ## Adapt
 
-- **Models, names and descriptions:** [`agents/team.json`](agents/team.json). The stock models are Anthropic's; replace them with the ones your account offers.
+- **Models, names and descriptions:** [`agents/team.json`](agents/team.json). Every agent names its own `model` and `provider`; the stock ones are `deepseek-v4.1-flash` on `opencode-go`. Replace them with the ones your account offers.
+- **How the guardian delegates:** the `delegation` block of Hammurabi's entry in `agents/team.json`: the named routes it can give a subagent, `simple` (`muse-ember-1.1`) and `deep` (`deepseek-v4.1-flash`). `install.py` installs the official `advanced-delegation` plugin in his profile and sets the routes there.
 - **How each agent works:** `agents/<name>/persona.md`.
 - **Icons:** `agents/<name>/avatar.png`, a square PNG.
 - **Rules of the cycle:** [`rules.md`](rules.md).
 
 - **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona. Write only how to answer you, never the reason or any personal data.
-- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the model, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. How the agents answer you survives an update only in `.local/owner.md`.
+- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the model, the provider, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings, and in the guardian the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. How the agents answer you survives an update only in `.local/owner.md`.
 
 After a change, run `python tools/doctor.py` and `python tools/install.py`.
 
@@ -113,6 +114,7 @@ After a change, run `python tools/doctor.py` and `python tools/install.py`.
 - **On Azure DevOps the team does not create the repository.** You create it empty and give its address at the birth of the project.
 - **On Azure DevOps the team marks its work items** with the tag `agent-team`, and lists only those: a project that already exists keeps its own work items apart.
 - **Work item texts on Azure DevOps are plain.** The team writes them as one block of text with line breaks, without formatting.
+- **The guardian's delegation routes need a plugin from the Hermes catalog.** `install.py` installs `advanced-delegation` into Hammurabi's profile, which needs network and Hermes 0.22.5 or newer. Away from the catalog the plugin is missing, the routes do nothing and his subagents run on his own model.
 - **The agents keep your `.env`.** Hermes copies the default agent's `.env` into every agent it creates. The skills, the memory file and the shared memory service are kept out by `install.py`.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".

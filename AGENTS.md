@@ -28,7 +28,7 @@ The message is public. `Request` quotes the owner's words without anything perso
 | place | content |
 |---|---|
 | `rules.md` | The rules of the cycle, read by every agent |
-| `agents/team.json` | The team: identifier, display name, model and description |
+| `agents/team.json` | The team: identifier, display name, model, provider and description; the guardian's delegation routes |
 | `agents/<name>/persona.md` | How the agent works. `install.py` replaces the marks `{{OPERATING_MODEL}}` and `{{PYTHON}}`, and removes the comment at the top, which tells people where the agent's name comes from |
 | `agents/<name>/avatar.png` | The agent's icon |
 | `templates/` | The section that goes into each project's `AGENTS.md` |
@@ -87,5 +87,7 @@ The message is public. `Request` quotes the owner's words without anything perso
 | A delivery that creates or changes an environment: `infra/` written and reviewed without touching a cloud, the preview in the PR to `main`, the card "Publish" | Not tested |
 | The delivery agent changing an environment only with the owner's authorization on the card, and only what was previewed | Not tested |
 | The orchestrator deciding what "Who decides" leaves to the team, and holding the questions that stop nothing for the next ok | Not tested with the agents; a read-only rehearsal of the text classified 14 situations as expected |
+| `install.py` setting each agent's provider and the guardian's delegation routes | Tested on every push, against a fake Hermes |
+| A subagent on each of the guardian's two routes, `simple` and `deep` | Ran on a real Hermes, in a scratch profile: one task per route, each result naming its route |
 
 Update this table when a piece is proven or breaks.

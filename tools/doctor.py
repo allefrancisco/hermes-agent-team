@@ -4,8 +4,9 @@
 Usage:
   python tools/doctor.py
 
-Checks the team (agents/team.json, each agent's persona and icon) and the
-portability rules, which hold for Windows, Linux and macOS:
+Checks the team (agents/team.json — model, provider and the delegation routes —,
+each agent's persona and icon) and the portability rules, which hold for Windows,
+Linux and macOS:
   - no file carries a machine path, a private name or "~/";
   - no shell script: a script is Python, standard library only;
   - no script calls the shell or builds a command with a fixed Python name;
@@ -55,10 +56,29 @@ def private_names():
             if line.strip() and not line.startswith("#")]
 
 
+def check_delegation(agent):
+    """The routes an agent picks a subagent's model from: a named model per kind of task."""
+    block = agent.get("delegation")
+    if not block:
+        return
+    name = agent["name"]
+    options = [option for option in block.get("options") or [] if isinstance(option, dict)]
+    if block.get("backend") != "model_map":
+        findings.append(f"team.json: {name} delegation backend '{block.get('backend')}' is not model_map")
+    if not options:
+        findings.append(f"team.json: {name} has delegation routes without options")
+    for option in options:
+        for key in ("name", "description", "provider", "model"):
+            if not option.get(key):
+                findings.append(f"team.json: {name} has a delegation option without '{key}'")
+    if block.get("default") not in [option.get("name") for option in options]:
+        findings.append(f"team.json: {name} delegation default is not one of its options")
+
+
 def check_team():
     for agent in team():
         folder = ROOT / "agents" / agent["name"]
-        for key in ("name", "display", "model", "description"):
+        for key in ("name", "display", "model", "provider", "description"):
             if not agent.get(key):
                 findings.append(f"team.json: {agent.get('name', '?')} has no '{key}'")
         if not re.match(r"^[a-z][a-z0-9]*$", agent["name"]):
@@ -71,8 +91,11 @@ def check_team():
         marks = set(re.findall(r"\{\{[A-Z_]+\}\}", (folder / "persona.md").read_text(encoding="utf-8")))
         for mark in sorted(marks - KNOWN_MARKS):
             findings.append(f"{agent['name']}: unknown mark {mark} in the persona")
+        check_delegation(agent)
     if sum(1 for a in team() if a.get("merges_dev")) != 1:
         findings.append("team.json: exactly one agent must have merges_dev")
+    if sum(1 for a in team() if a.get("delegation")) != 1:
+        findings.append("team.json: exactly one agent must have delegation routes")
 
 
 def check_python(rel, path):

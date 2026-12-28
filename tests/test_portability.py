@@ -94,6 +94,7 @@ class PortabilityTest(unittest.TestCase):
             self.assertTrue((folder / "assets" / "avatar.png").is_file())
             config = state["config"][agent["name"]]
             self.assertEqual(config["model.default"], agent["model"])
+            self.assertEqual(config["model.provider"], agent["provider"])
             self.assertIn("gh pr merge", config["approvals.deny"])
             self.assertIn("az repos pr update", config["approvals.deny"])
             self.assertIn("terraform* destroy*", config["approvals.deny"])
@@ -107,6 +108,18 @@ class PortabilityTest(unittest.TestCase):
                          "only the agents that write a project's AGENTS.md do it without asking")
         self.assertEqual([a["name"] for a in self.team if a.get("changes_cloud")], ["gutenberg"],
                          "only the delivery agent changes an environment")
+        guardian = next(a for a in self.team if a.get("delegation"))
+        config = state["config"][guardian["name"]]
+        self.assertEqual(state["plugins"][guardian["name"]], ["advanced-delegation"],
+                         "the plugin the routes need is installed once, in the guardian alone")
+        self.assertEqual(sorted(state["plugins"]), [guardian["name"]], "only the guardian delegates")
+        self.assertEqual(config["delegation.backend"], "model_map")
+        routes = {route["name"]: route for route in json.loads(
+            config["delegation.backends.model_map.options"])}
+        self.assertEqual(sorted(routes), ["deep", "simple"])
+        self.assertEqual(routes["simple"]["model"], "muse-ember-1.1")
+        self.assertEqual(routes["deep"]["model"], guardian["model"])
+        self.assertEqual(config["delegation.backends.model_map.default"], guardian["delegation"]["default"])
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
@@ -315,6 +328,13 @@ class PortabilityTest(unittest.TestCase):
             persona = (REPO / "agents" / agent["name"] / "persona.md").read_text(encoding="utf-8")
             if agent["name"] != "hammurabi":
                 self.assertIn("/tools/project.py\" check", persona, agent["name"])
+
+    def test_the_guardian_persona_names_the_routes_it_delegates_on(self):
+        guardian = next(a for a in self.team if a.get("delegation"))
+        persona = (REPO / "agents" / guardian["name"] / "persona.md").read_text(encoding="utf-8")
+        for route in guardian["delegation"]["options"]:
+            self.assertIn(f"`{route['name']}`", persona, f"the persona does not name the route {route['name']}")
+            self.assertIn(route["model"], persona, f"the persona does not name the model of {route['name']}")
 
     def test_the_owner_note_reaches_every_agent_and_stays_out_of_git(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)

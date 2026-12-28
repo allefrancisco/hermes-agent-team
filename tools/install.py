@@ -6,8 +6,11 @@ Usage:
   python tools/install.py --help     show this text
 
 For each agent in agents/team.json: creates the agent if it does not exist and
-writes its persona, display name, description, model, icon, command blocks,
-automatic context compression and the protection of instruction files. It also
+writes its persona, display name, description, model, provider, icon, command
+blocks, automatic context compression and the protection of instruction files.
+The agent that declares delegation routes (the guardian) gets the official
+advanced-delegation plugin and its routes, the named model each subagent runs
+on. It also
 keeps the owner's own Hermes out of the agent: it removes the skills and the
 memory copied from the owner's profile and turns the shared memory off. Then turns off the board's automatic
 decomposition and creates the routine that completes the delivery card when
@@ -28,6 +31,8 @@ from common import ROOT, copied_memory, copied_skills, hermes, profile_dir, team
 
 ROUTINE = "Sync merges with the board"
 BRIDGE = "sync_merges.py"
+# The official plugin that lets delegate_task pick a named model route per subagent.
+DELEGATION_PLUGIN = "advanced-delegation"
 
 # Blocked in every agent: merge, approval, force push and push to main.
 # The merge into dev goes through merge_dev.py, which refuses any other target.
@@ -101,6 +106,38 @@ def set_display_name(folder, shown):
     meta.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def delegation_plugin_installed(name):
+    """Whether the plugin the delegation routes need is already enabled in the agent."""
+    listed = hermes("-p", name, "plugins", "list", "--json")
+    if listed.returncode != 0:
+        return False
+    try:
+        installed = json.loads(listed.stdout)
+    except ValueError:
+        return False
+    return any(plugin.get("name") == DELEGATION_PLUGIN and plugin.get("status") == "enabled"
+               for plugin in installed)
+
+
+def install_delegation(name, delegation):
+    """The routes the agent picks a subagent's model from: a named route per kind of task.
+
+    Model routes need the official advanced-delegation plugin in the agent's profile. It is
+    installed once, from the Hermes catalog; without network the step fails and says so.
+    """
+    if not delegation_plugin_installed(name):
+        if step(f"{name}: delegation plugin", hermes("-p", name, "plugins", "install", DELEGATION_PLUGIN,
+                                                     "--enable", "--yes-deps")):
+            print(f"{name}: plugin {DELEGATION_PLUGIN} installed")
+    backend = delegation["backend"]
+    step(f"{name}: delegation backend", hermes("-p", name, "config", "set", "delegation.backend", backend))
+    step(f"{name}: delegation routes", hermes(
+        "-p", name, "config", "set", f"delegation.backends.{backend}.options",
+        json.dumps(delegation["options"])))
+    step(f"{name}: delegation default", hermes(
+        "-p", name, "config", "set", f"delegation.backends.{backend}.default", delegation["default"]))
+
+
 def install_agent(agent, default):
     name = agent["name"]
     source = ROOT / "agents" / name
@@ -124,6 +161,8 @@ def install_agent(agent, default):
     soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")) + owner_note(), encoding="utf-8")
 
     step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", agent["model"]))
+    # Provider selection is per profile: without it a new session stops before its first turn.
+    step(f"{name}: provider", hermes("-p", name, "config", "set", "model.provider", agent["provider"]))
     step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", json.dumps(
         DENY + ([] if agent.get("changes_cloud") else DENY_CHANGE))))
     # A new agent is born with compression off: a long card would hit the context limit and stop.
@@ -136,6 +175,8 @@ def install_agent(agent, default):
         "false" if agent.get("writes_instruction_files") else "true"))
     step(f"{name}: description", hermes("profile", "describe", name, "--text", agent["description"]))
     step(f"{name}: board tools", hermes("-p", name, "tools", "enable", "kanban"))
+    if agent.get("delegation"):
+        install_delegation(name, agent["delegation"])
     set_display_name(folder, agent["display"])
 
     avatar = source / "avatar.png"
@@ -145,7 +186,7 @@ def install_agent(agent, default):
         for old in assets.glob("avatar.*"):
             old.unlink()
         shutil.copyfile(avatar, assets / "avatar.png")
-    print(f"{name}: {agent['display']} | {agent['model']}")
+    print(f"{name}: {agent['display']} | {agent['model']} on {agent['provider']}")
 
 
 def install_routine():

@@ -66,6 +66,22 @@ def hermes(args, state):
         state["tools"].append([profile, args[2]])
         save(state)
         return 0
+    if args[:2] == ["plugins", "list"]:
+        installed = state.setdefault("plugins", {}).get(profile, [])
+        if "--json" in args:
+            print(json.dumps([{"name": name, "status": "enabled"} for name in installed]))
+        else:
+            for name in installed:
+                print(name)
+        return 0
+    if args[:2] == ["plugins", "install"]:
+        installed = state.setdefault("plugins", {}).setdefault(profile, [])
+        if args[2] not in installed:
+            installed.append(args[2])
+        (home / "profiles" / profile / "plugins" / args[2]).mkdir(parents=True, exist_ok=True)
+        save(state)
+        print(f"installed {args[2]}")
+        return 0
     if args[:2] == ["cron", "list"]:
         for job in state["cron"]:
             print(f"    Name:      {job['name']}")
