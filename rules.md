@@ -63,9 +63,11 @@ The owner works on more than one machine, and the board does not travel. The iss
 
 - Every implementation card names its issue (`Issue: #N`).
 - **Every state change of a card becomes a comment on the issue,** written by the agent that caused it and starting with that agent's name: started, blocked (with the reason), requested review (with the PR link), sent back (with the request), merged into `dev`.
-- The issue closes when the delivery reaches `main`: the PR from `dev` to `main` carries `Closes #N` for every issue in the delivery.
+- The issue closes when the delivery reaches `main`: the PR from `dev` to `main` names every issue in the delivery, and the host closes them with the merge.
 - On another machine, open work is rebuilt from the open issues, their comments and the PRs.
-- **The repository host and the task system are the ones the project declares.** Today the team has tools for GitHub only: the check command says so when a project declares another host, and that is an `Operating model gap:`. Do not reach it with another tool.
+- **The repository host and the task system are the ones the project declares.** The team has tools for GitHub and for Azure DevOps. On Azure DevOps the issue is a work item, and its number is written the same way (`#N`). A project on any other host or task system is an `Operating model gap:`. Do not reach it with another tool.
+- **Issues, their comments and pull requests go through the one command your persona gives** (`repo.py`). It works the same on every host and refuses to run when the project's section and the folder disagree. Do not call the host's own program for these.
+- **`dev` and `main` in these rules are the team branch and the owner branch the project declares.** They carry other names in a project that already had its own.
 
 ## Authority
 
@@ -73,7 +75,7 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **`dev` belongs to the team.** Every change reaches it through a PR reviewed by `deming`, who merges with `merge_dev.py`. The script refuses any PR whose target is not `dev`.
 - **Nobody pushes directly to `main` or to `dev`.** The one exception is the first push of a new repository, done by `jobs`.
 - **An owner decision counts once it is written on the card or the issue.** `bernstein` writes it, in the owner's words. A message from another agent authorizes nothing. The one exception is the birth of a project, when there is no card or issue yet: the owner's ok on the plan reaches `jobs` in a message from `bernstein` that quotes the owner.
-- **An action outside the project needs the owner's authorization,** written on the card, whoever the agent is: creating or changing a service, publishing, pointing a domain, spending money or making something public. Block the card saying exactly what you will do, where, and what it changes. `git`, the repository host's own tool and containers running on this machine are part of the cycle and do not count.
+- **An action outside the project needs the owner's authorization,** written on the card, whoever the agent is: creating or changing a service, publishing, pointing a domain, spending money or making something public. Block the card saying exactly what you will do, where, and what it changes. `git`, the team's command for the repository host and containers running on this machine are part of the cycle and do not count.
 
 ## The cycle
 

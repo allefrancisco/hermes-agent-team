@@ -39,7 +39,9 @@ Works on Windows, Linux and macOS.
 **You need:**
 
 - [Hermes Agent](https://hermes-agent.nousresearch.com/docs) installed, with the desktop app, and your model account configured on the default agent.
-- [Git](https://git-scm.com) and the [GitHub CLI](https://cli.github.com), with `gh auth login` done.
+- [Git](https://git-scm.com), able to push to your repositories without asking for a password.
+- For projects on GitHub: the [GitHub CLI](https://cli.github.com), with `gh auth login` done.
+- For projects on Azure DevOps: the [Azure CLI](https://learn.microsoft.com/cli/azure/) with the `azure-devops` extension (`az extension add --name azure-devops`), with `az login` done.
 - Python 3.9 or newer.
 
 **Steps:**
@@ -61,7 +63,7 @@ Everything you say goes to Bernstein, in the chat the app calls **"Bot Chat"** u
 |---|---|
 | Start a project, follow it, decide, ask for a change | Bernstein's "Bot Chat" |
 | See who is doing what | The app's Kanban page, on the board named after the project |
-| Pick up the work on another machine | The project's open issues on GitHub, with their comments |
+| Pick up the work on another machine | The project's open issues (work items on Azure DevOps), with their comments |
 | Change a rule, a persona or a script of the team | A session in this folder. Only the guardian writes here |
 
 ### A project, from idea to delivery
@@ -70,7 +72,7 @@ Everything you say goes to Bernstein, in the chat the app calls **"Bot Chat"** u
 2. **Map.** Bernstein builds the map, Socrates critiques it, and Bernstein brings you both. Approve or ask for changes.
 3. **Execution.** The team works on `dev` by itself: it implements, reviews and merges. You do nothing until Bernstein calls you.
 4. **A decision is needed.** When a card stops waiting for you, Bernstein asks in his chat. Answer there; he writes it on the card and on the issue.
-5. **Delivery.** Bernstein calls you with the link to the PR from `dev` to `main`, how to test it and the validation summary. Test it and merge on GitHub. The card completes by itself within 2 minutes.
+5. **Delivery.** Bernstein calls you with the link to the PR from `dev` to `main`, how to test it and the validation summary. Test it and merge on the repository host. The card completes by itself within 2 minutes.
 
 The agents talk to you in the language you write in.
 
@@ -103,7 +105,11 @@ After a change, run `python tools/doctor.py` and `python tools/install.py`.
 
 - **The merge block is a command block.** The commands that merge and that push to `main` are blocked in every agent, but a merge hidden inside a script gets through. The complete block is GitHub branch protection.
 - **Lovelace writes instruction files without asking.** Hermes asks a person before any write to `AGENTS.md`, `CLAUDE.md`, `SOUL.md` or `.cursorrules`, and a card has nobody to answer. That protection is off for Lovelace alone, so a card can update a project's `AGENTS.md`. The switch is all or nothing: it also covers her own persona and this folder's `AGENTS.md`, which only the rules keep her away from.
-- **GitHub only, for now.** Each project declares its repository host, task system, commit identity and cloud account in its own `AGENTS.md`, and `tools/project.py` checks them against the machine. The issue mirror and the merge scripts still use the GitHub CLI: a project that declares another host stops at the check.
+- **GitHub and Azure DevOps.** Each project declares its repository host, task system, commit identity and cloud account in its own `AGENTS.md`, and `tools/project.py` checks them against the machine. The agents reach issues and pull requests through `tools/repo.py`, the same on both hosts. Any other host stops at the check.
+- **On Azure DevOps a branch policy can stop the team.** The review agent completes the pull request into the team branch with your account. A policy on that branch that asks for another person's approval holds the pull request, and the script reports it. Protect the owner branch with a policy; leave the team branch without a required reviewer.
+- **On Azure DevOps the team does not create the repository.** You create it empty and give its address at the birth of the project.
+- **On Azure DevOps the team marks its work items** with the tag `agent-team`, and lists only those: a project that already exists keeps its own work items apart.
+- **Work item texts on Azure DevOps are plain.** The team writes them as one block of text with line breaks, without formatting.
 - **The agents keep your `.env`.** Hermes copies the default agent's `.env` into every agent it creates. The skills, the memory file and the shared memory service are kept out by `install.py`.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".

@@ -30,9 +30,13 @@ BRIDGE = "sync_merges.py"
 
 # Blocked in every agent: merge, approval, force push and push to main.
 # The merge into dev goes through merge_dev.py, which refuses any other target.
+# On Azure DevOps the agents reach pull requests through repo.py only: completing, voting,
+# changing a policy and the raw API calls are blocked.
 DENY = ('["gh pr merge*", "gh pr review*", "gh api*pulls*merge*", "git push*--force*", '
         '"git push* -f*", "git push*:main*", "git push*:master*", "git push origin main*", '
-        '"git push origin master*", "gh repo delete*"]')
+        '"git push origin master*", "gh repo delete*", '
+        '"az repos pr update*", "az repos pr set-vote*", "az repos pr reviewer*", "az repos pr policy*", '
+        '"az repos policy*", "az repos delete*", "az devops invoke*", "az rest*"]')
 
 failures = []
 

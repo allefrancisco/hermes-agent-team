@@ -31,6 +31,9 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 | `agents/<name>/avatar.png` | The agent's icon |
 | `templates/` | The section that goes into each project's `AGENTS.md` |
 | `tools/` | Python scripts, standard library only, for Windows, Linux and macOS |
+| `tools/host.py` | The one file that knows each repository host's program. A new host is added there, with its imitation in `tests/fake_cli.py` |
+| `tools/repo.py` | The agents' one door to issues and pull requests, the same on every host |
+| `tools/project.py` | Reads the section each project declares and compares it with the machine |
 | `tests/` | The portability proof: the scripts running against a fake Hermes and a fake GitHub |
 | `.github/workflows/` | Continuous integration: `portability` runs `doctor` and the tests on the three systems, and `secrets` runs Gitleaks over the whole history |
 
@@ -69,6 +72,10 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 | `jobs` stopping at birth when the host or the task system is not GitHub | Not tested |
 | Agents without the owner's skills, memory file and shared memory service | Applied on macOS to the ten agents and checked by `doctor`; no card has run since |
 | `tools/project.py` comparing the project's section with the remote and the commit e-mail | Tested on every push, against a real git repository |
+| `tools/repo.py`, `merge_dev.py` and `sync_merged.py` on GitHub and on Azure DevOps | Tested on every push, against a fake `gh` and a fake `az` |
+| The same scripts against a real Azure DevOps project: creating work items, comments and pull requests, completing into the team branch | Not tested |
+| The agents using `repo.py` instead of the host's own program | Not tested |
+| The birth of an existing project: `jobs` adding to a repository that already has files and branches | Not tested |
 | `tools/project.py --cloud` comparing the declared account with the one logged in | Tested against fake cloud tools only |
 | The agents running the check before acting, and `jobs` filling the section at birth | Not tested |
 

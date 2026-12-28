@@ -95,6 +95,7 @@ class PortabilityTest(unittest.TestCase):
             config = state["config"][agent["name"]]
             self.assertEqual(config["model.default"], agent["model"])
             self.assertIn("gh pr merge", config["approvals.deny"])
+            self.assertIn("az repos pr update", config["approvals.deny"])
             self.assertEqual(config["compression.enabled"], "true")
             self.assertEqual(config["security.protected_instruction_files"],
                              "false" if agent.get("writes_instruction_files") else "true")
@@ -141,15 +142,20 @@ class PortabilityTest(unittest.TestCase):
             self.assertEqual(config["memory.user_profile_enabled"], "false")
         self.assertNotIn("holds", self.box.tool("doctor.py").stdout)
 
-    def project(self, **changed):
+    AZURE = {"Repository host": "azure-devops", "Tasks": "azure-boards", "Work item type": "Issue",
+             "Repository": "https://dev.azure.com/Org/My%20Project/_git/Repo"}
+
+    def project(self, origin="https://token@github.com/Owner/Repo.git", **changed):
         """A real git repository whose AGENTS.md is the template, filled in."""
         folder = Path(self.tmp.name) / "a project"
         if not folder.is_dir():
             folder.mkdir()
-            for command in (["init", "-q"], ["remote", "add", "origin", "https://token@github.com/Owner/Repo.git"],
-                            ["config", "user.email", "ana@example.com"]):
+            for command in (["init", "-q"], ["remote", "add", "origin", origin],
+                            ["config", "user.email", "ana@example.com"], ["checkout", "-q", "-b", "card-1"]):
                 subprocess.run(["git", *command], cwd=folder, check=True, capture_output=True)
+        subprocess.run(["git", "remote", "set-url", "origin", origin], cwd=folder, check=True, capture_output=True)
         values = {"Repository host": "github", "Repository": "https://github.com/owner/repo", "Tasks": "github-issues",
+                  "Work item type": None, "Team branch": "dev", "Owner branch": "main",
                   "Commit identity": "Ana <ana@example.com>", "Cloud": "none",
                   "Cloud account": None, "Cloud region": None, "Secrets": "none"}
         values.update(changed)
@@ -180,15 +186,103 @@ class PortabilityTest(unittest.TestCase):
         self.assertNotIn("token", ok.stdout)
         cases = {"the origin remote is": {"Repository": "https://github.com/owner/another"},
                  "git commits here as": {"Commit identity": "Ana <other@example.com>"},
-                 "has no tools for the repository host": {"Repository host": "azure-devops", "Tasks": "azure-boards",
-                                                          "Repository": "https://dev.azure.com/o/p/_git/r"},
+                 "the origin remote is 'github.com/owner/repo'": self.AZURE,
                  "do not go with the host": {"Tasks": "azure-boards"},
-                 "is unknown": {"Repository host": "somewhere"}}
+                 "the repository address is not on the host": {"Repository host": "azure-devops", "Tasks": "azure-boards"},
+                 "the team branch cannot be 'main'": {"Team branch": "main", "Owner branch": "release"},
+                 "it must differ from the owner branch": {"Team branch": "dev", "Owner branch": "dev"},
+                 "has no tools for the repository host 'somewhere'": {"Repository host": "somewhere"}}
         for finding, changed in cases.items():
             result = self.box.tool("project.py", "check", self.project(**changed))
             self.assertEqual(result.returncode, 1, finding)
             self.assertIn(finding, result.stdout)
             self.assertNotIn("token", result.stdout, "a credential in the remote must never be printed")
+
+    def repo(self, folder, *args, profile=None):
+        env = dict(self.box.env, HERMES_PROFILE=profile) if profile else self.box.env
+        return subprocess.run([sys.executable, str(self.box.clone / "tools" / args[0]), *args[1:]], cwd=folder,
+                              env=env, text=True, capture_output=True, encoding="utf-8", errors="replace")
+
+    def cycle_on(self, folder, pr_link, closes_in_body):
+        """The calls the agents make in one delivery, the same on every host."""
+        text = Path(self.tmp.name) / "text.md"
+        text.write_text("First line\n\nSecond line, with \"quotes\" & an accent: é", encoding="utf-8")
+        created = self.repo(folder, "repo.py", "issue-create", "--title", "A part", "--body-file", str(text))
+        self.assertEqual(created.returncode, 0, created.stdout + created.stderr)
+        self.assertTrue(created.stdout.startswith("#1 "))
+        self.assertEqual(self.repo(folder, "repo.py", "issue-comment", "1", "--body", "Lovelace: started").returncode, 0)
+        seen = json.loads(self.repo(folder, "repo.py", "issue-view", "1").stdout)
+        self.assertEqual((seen["title"], seen["comments"]), ("A part", ["Lovelace: started"]))
+        self.assertIn("Second line", seen["body"])
+        self.assertEqual([i["number"] for i in json.loads(self.repo(folder, "repo.py", "issue-list").stdout)], [1])
+
+        opened = self.repo(folder, "repo.py", "pr-create", "--base", "dev", "--title", "A part",
+                           "--body-file", str(text), "--closes", "1")
+        self.assertEqual(opened.stdout.strip(), pr_link, opened.stderr)
+        pr = self.box.state()["prs"][pr_link]
+        self.assertEqual((pr["base"], pr["head"]), ("dev", "card-1"))
+        self.assertIn("Second line", pr["body"])
+        self.assertEqual("Closes #1" in pr["body"], closes_in_body)
+        self.assertEqual(self.repo(folder, "repo.py", "pr-comment", pr_link, "--body-file", str(text)).returncode, 0)
+        self.assertIn("First line", self.box.state()["prs"][pr_link]["comments"][0])
+        self.assertEqual(json.loads(self.repo(folder, "repo.py", "pr-view", pr_link).stdout)["state"], "OPEN")
+
+        reviewer = next(a["name"] for a in self.team if a.get("merges_dev"))
+        self.assertEqual(self.repo(folder, "merge_dev.py", pr_link).returncode, 1, "only the reviewer merges")
+        merged = self.repo(folder, "merge_dev.py", pr_link, profile=reviewer)
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+        self.assertEqual(self.box.state()["prs"][pr_link]["state"], "MERGED")
+        return pr
+
+    def test_one_delivery_on_github(self):
+        self.cycle_on(self.project(), "https://github.com/owner/repo/pull/1", closes_in_body=True)
+
+    def test_one_delivery_on_azure_devops(self):
+        folder = self.project(origin="https://Org@dev.azure.com/Org/My%20Project/_git/Repo", **self.AZURE)
+        link = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/1"
+        pr = self.cycle_on(folder, link, closes_in_body=False)
+        self.assertEqual(pr["closes"], ["1"], "the work items are linked to the pull request")
+        item = self.box.state()["items"]["1"]
+        self.assertEqual(item["type"], "Issue", "the work item type is the one the project declares")
+        self.assertEqual(item["fields"], "System.Tags=agent-team", "the team marks the work items it creates")
+        self.assertNotIn("\n", item["body"], "no text with a line break goes on a command line")
+
+    def test_on_azure_devops_a_policy_that_holds_the_pull_request_is_reported(self):
+        folder = self.project(origin="https://dev.azure.com/Org/My%20Project/_git/Repo", **self.AZURE)
+        to_dev = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/7"
+        to_main = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/8"
+        state = self.box.state()
+        state["prs"] = {to_dev: {"state": "OPEN", "base": "dev", "head": "x", "policy": True, "merge": "queued"},
+                        to_main: {"state": "OPEN", "base": "main", "head": "dev"}}
+        self.box.save(state)
+        reviewer = next(a["name"] for a in self.team if a.get("merges_dev"))
+        tools = self.box.clone / "tools" / "merge_dev.py"
+        tools.write_text(tools.read_text(encoding="utf-8").replace("(0, 2, 4, 8, 16)", "(0, 0)"), encoding="utf-8")
+        held = self.repo(folder, "merge_dev.py", to_dev, profile=reviewer)
+        self.assertEqual(held.returncode, 1)
+        self.assertIn("a branch policy may be holding", held.stderr)
+        refused = self.repo(folder, "merge_dev.py", to_main, profile=reviewer)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("only merges into dev", refused.stderr)
+        self.assertEqual(self.box.state()["prs"][to_main]["state"], "OPEN")
+
+    def test_the_door_refuses_a_project_that_does_not_declare_what_is_real(self):
+        folder = self.project(**{"Commit identity": "Ana <other@example.com>"})
+        result = self.repo(folder, "repo.py", "issue-list")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("does not declare what is real", result.stderr)
+        elsewhere = self.repo(self.project(), "repo.py", "pr-view", "https://github.com/another/repo/pull/1")
+        self.assertIn("not in the repository this project declares", elsewhere.stderr)
+
+    def test_sync_reads_a_pull_request_on_azure_devops(self):
+        link = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/9"
+        state = self.box.state()
+        state["cards"] = {"project": {"t": {"status": "blocked", "reason": WAITING + link}}}
+        state["prs"] = {link: {"state": "MERGED", "base": "main", "head": "dev"}}
+        self.box.save(state)
+        result = self.box.tool("sync_merged.py")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.box.state()["cards"]["project"]["t"]["status"], "done")
 
     def test_the_cloud_check_refuses_another_account(self):
         state = self.box.state()

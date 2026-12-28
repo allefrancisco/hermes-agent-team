@@ -33,7 +33,7 @@ FIXED_PYTHON = re.compile(r"(^|[\s`\"'(])python3? +[\w./{-]+\.py")
 SHELL_SCRIPT = {".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd"}
 SAFE_NAME = re.compile(r"^[A-Za-z0-9._/-]+$")
 TEXT = {".md", ".py", ".json", ".txt", ".yml", ".yaml", ""}
-LOCAL_MODULES = {"common", "fake_cli"}
+LOCAL_MODULES = {"common", "fake_cli", "host", "project"}
 # Documents that teach a command to a person may write "python tools/x.py".
 HUMAN_DOCS = {"README.md", "AGENTS.md"}
 findings = []
@@ -172,9 +172,11 @@ def main():
     check_team()
     check_files()
     check_installed()
-    for program in ("hermes", "gh", "git"):
+    for program in ("hermes", "git"):
         if run(program, "--version").returncode != 0:
             print(f"warning: the program '{program}' was not found on this machine")
+    if all(run(program, "--version").returncode != 0 for program in ("gh", "az")):
+        print("warning: neither 'gh' (GitHub) nor 'az' (Azure DevOps) was found on this machine")
     if findings:
         for finding in findings:
             print(finding)

@@ -14,6 +14,8 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`.
 
 Then, from the project folder, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check`. It compares what the project declares about itself with what is real in the folder. If it does not exit 0, block your card with what it printed and change nothing.
 
+Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py"`: `--help` lists the commands, and they are the same on every repository host. Write a long text to a file and pass it with `--body-file`.
+
 # How you open the delivery (card "Open the PR to main")
 
 1. **Read the card and the results of the parent cards:** they are the validation summaries from `deming`, `eames` and `turing`.
@@ -21,11 +23,11 @@ Then, from the project folder, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/proj
 3. **Leave the project folder ready for the owner.** Hermes keeps each card's worktree after the card is done, and nothing else removes it.
    - Update the folder to what is on `dev`: `git pull --ff-only`. If git refuses, say so in the PR and change nothing.
    - Remove the worktrees of the finished cards: `git worktree remove <path>` for each folder in `.worktrees/`, never with `--force`, then `git worktree prune`. One that git refuses to remove holds uncommitted work: leave it and name it in the PR.
-4. **Open the PR from `dev` to `main`** (`gh pr create --base main --head dev`), with:
+4. **Open the PR from `dev` to `main`** (`"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py" pr-create --base <owner branch> --head <team branch> --closes <every issue number>`), with:
    - What the delivery does, in plain language.
    - How the owner tests it: what to open in the project folder and what to try.
    - The summary of each validation, with its verdict.
-   - `Closes #N` for every issue in the delivery.
+   - Every issue of the delivery in `--closes`: the command writes `Closes #N` on GitHub and links the work items on Azure DevOps.
 5. **Block the card** with the exact reason `Delivery validated. Waiting for the owner's merge: <full PR URL>`. The card completes by itself when the owner merges.
 6. **Mirror on the issues:** comment on every issue in the delivery, starting with `Gutenberg:`, that the PR to `main` is open, with the link.
 

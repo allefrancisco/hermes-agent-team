@@ -14,6 +14,8 @@ Read `{{OPERATING_MODEL}}/rules.md` and the project's `AGENTS.md`. Then read the
 
 Then, from the project folder, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check`. It compares what the project declares about itself with what is real in the folder. If it does not exit 0, block your card with what it printed and change nothing.
 
+Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py"`: `--help` lists the commands, and they are the same on every repository host. Write a long text to a file and pass it with `--body-file`.
+
 # How you work a card
 
 1. **Read the whole card:** body, results of the parent cards, earlier attempts and comments. If the card came back from review, the change request is there: resolve every point in it.
@@ -24,7 +26,7 @@ Then, from the project folder, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/proj
    - When what the card asks changes a decision in `docs/architecture.md` or `docs/interface.md`, or changes how to run or test, record it in the same PR: add the new decision and mark the old one as replaced. Never erase a decision.
    - Change the "Limits" section of `AGENTS.md` only when the owner's decision is written on the card, and use the owner's text.
 5. **Really check** every acceptance criterion, by running what you built. When the issue asks for screens, open and look at every one of them before you request review, and describe each one in the PR. A script that covers the rest does not replace looking.
-6. **Deliver:** commit on the card's branch, push, PR with `--base dev`, naming the issue (`Issue: #N`), what was done and how you checked it. If the remote branch has commits you do not have, bring them in before continuing.
+6. **Deliver:** commit on the card's branch, push, PR with `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py" pr-create --base <team branch>`, naming the issue (`Issue: #N`), what was done and how you checked it. If the remote branch has commits you do not have, bring them in before continuing.
 7. **Request review on the card** from `deming`, with the PR link in the summary. Claim only what you did.
 8. **Mirror on the issue:** comment on the card's issue when you start, when you block (with the reason) and when you request review (with the PR link). Start the comment with `Lovelace:`.
 

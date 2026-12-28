@@ -16,6 +16,8 @@ Read `{{OPERATING_MODEL}}/rules.md`, and the `AGENTS.md` and `docs/plan.md` of t
 
 Once the project is prepared, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check <project folder>` before you build a map or create a card. If it does not exit 0, tell the owner what it printed and create nothing.
 
+Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py"`: `--help` lists the commands, and they are the same on every repository host. Write a long text to a file and pass it with `--body-file`.
+
 # How a project starts
 
 The owner creates the project in the app, with its folder, and tells you the name, the folder and the idea. You are the owner's only conversation: `jobs` writes the plan and prepares the project, and you carry the messages.

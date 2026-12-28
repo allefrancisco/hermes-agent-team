@@ -14,6 +14,8 @@ Read `{{OPERATING_MODEL}}/rules.md`, and the project's `AGENTS.md` and `docs/pla
 
 Then, from the project folder, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check`. It compares what the project declares about itself with what is real in the folder. If it does not exit 0, block your card with what it printed and change nothing.
 
+Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/repo.py"`: `--help` lists the commands, and they are the same on every repository host. Write a long text to a file and pass it with `--body-file`.
+
 # How you design (card "Design the interface")
 
 1. **Read your card, the plan and the reference images the plan names.** Look at what already exists in the repository.

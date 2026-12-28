@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 STATE = Path(os.environ["FAKE_STATE"])
 
@@ -107,11 +108,127 @@ def gh(args, state):
         else:
             print(json.dumps({"state": pr["state"], "baseRefName": pr["base"], "headRefName": pr["head"]}))
         return 0
+    issues = state.setdefault("issues", {})
+    if args[:2] == ["pr", "create"]:
+        url = f"https://github.com/{option(args, '--repo')}/pull/{len(state['prs']) + 1}"
+        state["prs"][url] = {"state": "OPEN", "base": option(args, "--base"), "head": option(args, "--head"),
+                             "title": option(args, "--title"),
+                             "body": Path(option(args, "--body-file")).read_text(encoding="utf-8")}
+        save(state)
+        print(url)
+        return 0
+    if args[:2] == ["pr", "comment"]:
+        state["prs"][args[2]].setdefault("comments", []).append(
+            Path(option(args, "--body-file")).read_text(encoding="utf-8"))
+        save(state)
+        return 0
+    if args[:2] == ["issue", "create"]:
+        number = str(len(issues) + 1)
+        issues[number] = {"title": option(args, "--title"), "state": "OPEN", "comments": [],
+                          "body": Path(option(args, "--body-file")).read_text(encoding="utf-8")}
+        save(state)
+        print(f"https://github.com/{option(args, '--repo')}/issues/{number}")
+        return 0
+    if args[:2] == ["issue", "comment"]:
+        issues[args[2]]["comments"].append(Path(option(args, "--body-file")).read_text(encoding="utf-8"))
+        save(state)
+        return 0
+    if args[:2] == ["issue", "view"]:
+        issue = issues[args[2]]
+        print(json.dumps({"number": int(args[2]), "title": issue["title"], "state": issue["state"],
+                          "body": issue["body"], "comments": [{"body": text} for text in issue["comments"]]}))
+        return 0
+    if args[:2] == ["issue", "list"]:
+        print(json.dumps([{"number": int(n), "title": i["title"], "state": i["state"]} for n, i in issues.items()]))
+        return 0
     if args[:2] == ["pr", "merge"]:
         state["prs"][args[2]]["state"] = "MERGED"
         save(state)
         return 0
     return unknown("gh", args)
+
+
+def az(args, state):
+    """Azure DevOps through az: pull requests, work items and the raw calls repo.py makes."""
+    if args[:2] == ["account", "show"]:
+        return cloud("az")(args, state)
+    prs, items = state["prs"], state.setdefault("items", {})
+    org = option(args, "--org")
+
+    def link(number):
+        return f"{org}/{quote(option(args, '--project'))}/_git/{quote(option(args, '--repository'))}/pullrequest/{number}"
+
+    def find(number):
+        return next((pr for url, pr in prs.items() if url.startswith(org) and url.endswith(f"/pullrequest/{number}")), None)
+
+    if args[:3] == ["repos", "pr", "show"]:
+        pr = find(option(args, "--id"))
+        if pr is None:
+            print("TF401180: the requested pull request was not found", file=sys.stderr)
+            return 1
+        status = {"OPEN": "active", "MERGED": "completed"}.get(pr["state"], "abandoned")
+        print(json.dumps({"status": status, "targetRefName": f"refs/heads/{pr['base']}",
+                          "sourceRefName": f"refs/heads/{pr['head']}", "mergeStatus": pr.get("merge", "succeeded")}))
+        return 0
+    if args[:3] == ["repos", "pr", "update"]:
+        pr = find(option(args, "--id"))
+        if option(args, "--status") == "completed" and not pr.get("policy"):
+            pr["state"] = "MERGED"
+        save(state)
+        print("{}")
+        return 0
+    if args[:3] == ["repos", "pr", "create"]:
+        number = len(prs) + 1
+        start = args.index("--description") + 1
+        lines = []
+        while start < len(args) and not args[start].startswith("--"):
+            lines.append(args[start])
+            start += 1
+        prs[link(number)] = {"state": "OPEN", "base": option(args, "--target-branch"),
+                             "head": option(args, "--source-branch"), "title": option(args, "--title"),
+                             "body": "\n".join(lines),
+                             "closes": args[args.index("--work-items") + 1:args.index("--org")] if "--work-items" in args else []}
+        save(state)
+        print(json.dumps({"pullRequestId": number}))
+        return 0
+    if args[:3] == ["boards", "work-item", "create"]:
+        number = str(len(items) + 1)
+        items[number] = {"title": option(args, "--title"), "type": option(args, "--type"),
+                         "body": option(args, "--description"), "comments": [], "state": "To Do",
+                         "fields": option(args, "--fields")}
+        save(state)
+        print(json.dumps({"id": int(number)}))
+        return 0
+    if args[:3] == ["boards", "work-item", "update"]:
+        items[option(args, "--id")]["comments"].append(option(args, "--discussion"))
+        save(state)
+        print("{}")
+        return 0
+    if args[:3] == ["boards", "work-item", "show"]:
+        item = items[option(args, "--id")]
+        print(json.dumps({"fields": {"System.Title": item["title"], "System.State": item["state"],
+                                     "System.Description": item["body"]}}))
+        return 0
+    if args[:2] == ["boards", "query"]:
+        rows = [{"id": int(n), "fields": {"System.Title": i["title"], "System.State": i["state"]}}
+                for n, i in items.items() if i["state"] != "Done"]
+        if rows:  # the real az prints nothing at all when no row matches
+            print(json.dumps(rows))
+        return 0
+    if args[:2] == ["devops", "invoke"]:
+        route = dict(part.split("=", 1) for part in args[args.index("--route-parameters") + 1:] if "=" in part
+                     and not part.startswith("--"))
+        if option(args, "--resource") == "pullRequestThreads":
+            sent = json.loads(Path(option(args, "--in-file")).read_text(encoding="utf-8"))
+            find(route["pullRequestId"]).setdefault("comments", []).append(sent["comments"][0]["content"])
+            save(state)
+            print("{}")
+            return 0
+        if option(args, "--resource") == "comments":
+            newest_first = list(reversed(items[route["workItemId"]]["comments"]))
+            print(json.dumps({"comments": [{"text": text} for text in newest_first]}))
+            return 0
+    return unknown("az", args)
 
 
 def cloud(program):
@@ -129,5 +246,5 @@ def cloud(program):
 if __name__ == "__main__":
     current = json.loads(STATE.read_text(encoding="utf-8"))
     program, arguments = sys.argv[1], sys.argv[2:]
-    programs = {"hermes": hermes, "gh": gh, "aws": cloud("aws"), "az": cloud("az"), "gcloud": cloud("gcloud")}
+    programs = {"hermes": hermes, "gh": gh, "aws": cloud("aws"), "az": az, "gcloud": cloud("gcloud")}
     sys.exit(programs[program](arguments, current))

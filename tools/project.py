@@ -20,17 +20,14 @@ import re
 import sys
 from pathlib import Path
 
+import host
 from common import run
 
 SECTION = "Hermes Agent Team"
 REQUIRED = ("Repository host", "Repository", "Tasks", "Team branch", "Owner branch", "Commit identity", "Cloud")
-# Repository host -> the domains its remotes use, and the task system that goes with it.
-HOSTS = {
-    "github": {"domains": ("github.com",), "tasks": "github-issues"},
-    "azure-devops": {"domains": ("dev.azure.com", "visualstudio.com"), "tasks": "azure-boards"},
-}
-# The hosts the team's scripts and personas can work on today.
-SUPPORTED = ("github",)
+DOMAINS = {host.GITHUB: ("github.com",), host.AZURE: ("dev.azure.com", "visualstudio.com")}
+# Never a team branch: the owner's branch is protected by name in every agent.
+OWNER_ONLY = ("main", "master")
 # Cloud -> the command that prints the account the tool on this machine is logged into.
 CLOUDS = {
     "aws": ("aws", "sts", "get-caller-identity", "--query", "Account", "--output", "text"),
@@ -52,16 +49,6 @@ def declared(folder):
     return {name.strip(): value.strip("` ") for name, value in lines}
 
 
-def address(url):
-    """A repository address reduced to host/path, so two spellings of one repository compare equal."""
-    url = url.strip().lower()
-    url = re.sub(r"^[a-z+]+://", "", url)          # https://
-    url = re.sub(r"^[^/@]*@", "", url)             # user or token before the host
-    url = re.sub(r"^([^/:]+):(?!\d+/)", r"\1/", url)  # git@host:owner/repo
-    url = re.sub(r"\.git$", "", url.rstrip("/"))
-    return url
-
-
 def git(folder, *args):
     out = run("git", *args, cwd=str(folder))
     return out.stdout.strip() if out.returncode == 0 else ""
@@ -79,22 +66,29 @@ def check(folder, cloud):
     if findings:
         return findings
 
-    host = values["Repository host"].lower()
-    if host not in HOSTS:
-        return [f"repository host '{host}' is unknown: use one of {', '.join(sorted(HOSTS))}"]
-    if host not in SUPPORTED:
-        findings.append(f"the team has no tools for the repository host '{host}' yet")
-    if values["Tasks"].lower() != HOSTS[host]["tasks"]:
-        findings.append(f"tasks '{values['Tasks']}' do not go with the host '{host}': "
-                        f"expected '{HOSTS[host]['tasks']}'")
+    name = values["Repository host"].lower()
+    if name not in host.HOSTS:
+        return [f"the team has no tools for the repository host '{name}': "
+                f"it works on {', '.join(sorted(host.HOSTS))}"]
+    if values["Tasks"].lower() != host.HOSTS[name]["tasks"]:
+        findings.append(f"tasks '{values['Tasks']}' do not go with the host '{name}': "
+                        f"expected '{host.HOSTS[name]['tasks']}'")
 
-    wanted, origin = address(values["Repository"]), git(folder, "remote", "get-url", "origin")
-    if not any(domain in wanted.split("/")[0] for domain in HOSTS[host]["domains"]):
-        findings.append(f"the repository address is not on the host '{host}'")
+    wanted, origin = host.address(values["Repository"]), git(folder, "remote", "get-url", "origin")
+    try:
+        if host.locate(values["Repository"])["host"] != name:
+            findings.append(f"the repository address is not on the host '{name}'")
+    except host.HostError:
+        findings.append("the repository address is not one the team can read")
     if not origin:
         findings.append("this folder has no origin remote")
-    elif address(origin) != wanted:
-        findings.append(f"the origin remote is '{address(origin)}', and the project declares '{wanted}'")
+    elif host.address(origin) != wanted:
+        findings.append(f"the origin remote is '{host.address(origin)}', and the project declares '{wanted}'")
+
+    team, owner = values["Team branch"], values["Owner branch"]
+    if team == owner or team.lower() in OWNER_ONLY:
+        findings.append(f"the team branch cannot be '{team}': it must differ from the owner branch, "
+                        f"and it is never {' or '.join(OWNER_ONLY)}")
 
     identity = re.search(r"<([^<>\s]+@[^<>\s]+)>", values["Commit identity"])
     email = git(folder, "config", "user.email")

@@ -9,7 +9,7 @@ Usage:
 The delivery agent leaves the card blocked with the reason
 "Delivery validated. Waiting for the owner's merge: <PR link>". The merge is
 the owner's act, done wherever the owner likes. This script reads the blocked
-cards, asks GitHub for the state of each one's PR and completes the card once
+cards, asks the repository host for the state of each one's PR and completes the card once
 the merge is done. It never merges.
 
 The routine created by install.py runs this script every 2 minutes. It prints
@@ -21,10 +21,10 @@ import json
 import re
 import sys
 
-from common import gh, hermes
+import host
+from common import hermes
 
 WAITING = re.compile(r"Waiting for the owner's merge", re.IGNORECASE)
-PR_URL = re.compile(r"https://github\.com/[^\s/]+/[^\s/]+/pull/\d+")
 
 
 def boards():
@@ -64,18 +64,19 @@ def sync(board, dry_run):
         reason = block_reason(board, task_id)
         if not WAITING.search(reason):
             continue
-        found = PR_URL.search(reason)
+        found = host.PR_URL.search(reason)
         if not found:
             print(f"[{board}] {task_id}: waiting for the merge, but the reason has no PR link")
             ok = False
             continue
         url = found.group(0)
-        state = gh("pr", "view", url, "--json", "state", "--jq", ".state")
-        if state.returncode != 0:
-            print(f"[{board}] {task_id}: could not read {url}: {state.stderr.strip()}")
+        try:
+            state = host.pr_view(url)["state"]
+        except host.HostError as error:
+            print(f"[{board}] {task_id}: could not read {url}: {error}")
             ok = False
             continue
-        if state.stdout.strip() != "MERGED":
+        if state != host.MERGED:
             if dry_run:
                 print(f"[{board}] {task_id}: waiting for the owner's merge ({url})")
             continue

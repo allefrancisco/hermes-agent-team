@@ -38,11 +38,6 @@ def hermes(*args):
     return run("hermes", *args)
 
 
-def gh(*args):
-    # Outside any repository: gh never touches a local branch or a worktree.
-    return run("gh", *args, cwd=str(Path.home()))
-
-
 def profile_dir(name):
     """The agent's folder, read from Hermes itself (its place changes with the system)."""
     shown = hermes("profile", "show", name)

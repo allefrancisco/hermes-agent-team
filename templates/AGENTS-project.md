@@ -8,11 +8,12 @@
 
 What the team needs to know about this project, one value per line. The team's scripts read these lines: keep each name as it is and change only the value. Never write a secret or a path of one machine here. This section changes only by a decision of the owner.
 
-- Repository host: <github>
+- Repository host: <github or azure-devops>
 - Repository: <the address of the repository, as the `origin` remote has it>
-- Tasks: <github-issues>
-- Team branch: dev
-- Owner branch: main
+- Tasks: <github-issues with github, azure-boards with azure-devops>
+- Work item type: <on azure-devops, the type the team creates, such as Task or Issue; remove the line on github>
+- Team branch: <dev, or the branch the team integrates on>
+- Owner branch: <main, or the branch only the owner merges into>
 - Commit identity: <who signs the commits and the integrations of this project, written as: Name <e-mail>>
 - Cloud: <none, aws, azure or gcp>
 - Cloud account: <the account, subscription or project number the team may act in; remove the line when there is no cloud>
