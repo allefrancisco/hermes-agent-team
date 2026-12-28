@@ -1,4 +1,4 @@
-"""Fake programs for the tests: they imitate hermes and gh.
+"""Fake programs for the tests: they imitate hermes, gh and the cloud tools.
 
 The tests put two shims on the PATH, `hermes` and `gh`, that call this file.
 That way the scripts in tools/ run for real, on any system, without Hermes
@@ -114,7 +114,20 @@ def gh(args, state):
     return unknown("gh", args)
 
 
+def cloud(program):
+    """A cloud tool that prints the account it is logged into, whatever the question."""
+    def answer(args, state):
+        account = state.get("cloud", {}).get(program)
+        if account is None:
+            print("not logged in", file=sys.stderr)
+            return 1
+        print(account)
+        return 0
+    return answer
+
+
 if __name__ == "__main__":
     current = json.loads(STATE.read_text(encoding="utf-8"))
     program, arguments = sys.argv[1], sys.argv[2:]
-    sys.exit({"hermes": hermes, "gh": gh}[program](arguments, current))
+    programs = {"hermes": hermes, "gh": gh, "aws": cloud("aws"), "az": cloud("az"), "gcloud": cloud("gcloud")}
+    sys.exit(programs[program](arguments, current))

@@ -4,10 +4,20 @@
 
 <What it is and who it is for, in three lines at most. What goes in, what stays out and the acceptance criteria are in `docs/plan.md`, and only there.>
 
-## Where the work lives
+## Hermes Agent Team
 
-- Repository: the `origin` remote of this folder.
-- Tasks: the issues of that repository.
+What the team needs to know about this project, one value per line. The team's scripts read these lines: keep each name as it is and change only the value. Never write a secret or a path of one machine here. This section changes only by a decision of the owner.
+
+- Repository host: <github>
+- Repository: <the address of the repository, as the `origin` remote has it>
+- Tasks: <github-issues>
+- Team branch: dev
+- Owner branch: main
+- Commit identity: <who signs the commits and the integrations of this project, written as: Name <e-mail>>
+- Cloud: <none, aws, azure or gcp>
+- Cloud account: <the account, subscription or project number the team may act in; remove the line when there is no cloud>
+- Cloud region: <the region; remove the line when there is no cloud>
+- Secrets: <where the secrets live, never their value; "none" when there are none>
 
 ## Limits
 
@@ -31,7 +41,7 @@ A document that is not there yet has nothing to say. Do not create it empty.
 
 - This project follows the operating model installed in Hermes on this machine. The rules are in its `rules.md`, and every agent knows the path from its own persona. Read them before acting.
 - The product plan is in `docs/plan.md`.
-- Tasks run on this project's kanban board in Hermes. The GitHub issue is the record that holds on any machine: every state change of a card becomes a comment on the issue.
+- Tasks run on this project's kanban board in Hermes. The issue in the task system named above is the record that holds on any machine: every state change of a card becomes a comment on the issue.
 - **`dev` is the team's branch.** All work leaves on its own branch, cut from `dev`, and arrives through a PR against `dev`. The review agent merges into `dev`, after approving.
 - **`main` belongs to the owner.** It changes only through the PR from `dev` to `main`, opened once the delivery is validated, and the merge is the owner's.
 - Nobody pushes directly to `main` or to `dev`.

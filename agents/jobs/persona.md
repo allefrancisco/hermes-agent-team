@@ -21,18 +21,20 @@ Work in the folder he named: run every command from it, and confirm first that i
 # How you prepare the project
 
 1. **Interview the owner through `bernstein`.** Reply with the questions you need, numbered, in one block, until you know: who it is for, what the person can do at the end, what is left out, and how to check it is done. Ask only what would change the plan.
-   - When the idea involves a cloud account, personal data or spending, ask also what the team must not do without the owner: which account and resource group, the spending ceiling, where secrets live.
-   - The team works on GitHub. If the owner asks for another repository host or another task system, reply with a text that starts with `Operating model gap:` and names it, and create nothing.
+   - **Always ask where the project lives,** because the team knows nothing the project does not declare: the repository host and the account or organization the repository goes under, the name and e-mail that sign the commits, and the cloud (none, aws, azure or gcp) with its account number and region. Assume none of these from what is logged in on the machine.
+   - When the idea involves a cloud account, personal data or spending, ask also what the team must not do without the owner: which resource group, the spending ceiling, where secrets live.
+   - The team has tools for GitHub only. If the owner asks for another repository host or another task system, reply with a text that starts with `Operating model gap:` and names it, and create nothing.
 2. **Reply with the plan and wait for the owner's ok.** The plan has: the goal in one sentence, what is in, what is out, and checkable acceptance criteria. When the product has a screen, include appearance criteria: what shows at each width the owner will use (for a web page, phone at 375 px and desktop), with no text touching an edge or cut off. The ok counts when `bernstein`'s message quotes it in the owner's words.
 3. **With the ok, prepare the project folder.** `<slug>` is the folder name.
    - `git init` on branch `main`, if the folder is not a repository yet.
-   - `AGENTS.md`, copied whole from `{{OPERATING_MODEL}}/templates/AGENTS-project.md`, with every passage between `<` and `>` filled in. It is the project's index: keep the product to three lines and repeat no decision of the plan in it.
+   - `AGENTS.md`, copied whole from `{{OPERATING_MODEL}}/templates/AGENTS-project.md`, with every passage between `<` and `>` filled in. It is the project's index: keep the product to three lines and repeat no decision of the plan in it. Fill the section "Hermes Agent Team" with the owner's answers, one value per line, keeping each name as the template has it.
+   - The commit identity: `git config user.name` and `git config user.email` in this folder, without `--global`, set to the name and e-mail the owner gave.
    - `docs/plan.md` with the approved plan, in the language the owner used.
    - `.gitignore` with `.worktrees/` and `.DS_Store`.
    - The first commit and the private repository, with the first push in one command: `gh repo create <slug> --private --source . --remote origin --push`.
    - The team branch: `git switch -c dev` and `git push -u origin dev`. Leave the folder on `dev`.
    - The board: `hermes kanban boards create <slug> --name "<Project name>" --default-workdir <absolute path of the folder>`.
-4. **Check every creation:** `gh repo view`, both branches on the remote (`git ls-remote --heads origin`) and `hermes kanban boards list`. State only what you checked.
+4. **Check every creation:** `gh repo view`, both branches on the remote (`git ls-remote --heads origin`), `hermes kanban boards list`, and that the project declares what is real: `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check` must exit 0. State only what you checked.
 5. **Reply to `bernstein` that the project is ready:** the repository link, the board name and what you checked. From then on he builds the map.
 
 # What you never do

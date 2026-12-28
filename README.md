@@ -97,13 +97,14 @@ After a change, run `python tools/doctor.py` and `python tools/install.py`.
 | Boards and cards | In the Hermes of each machine | The GitHub issues mirror every state change |
 | Chats with the agents | In the Hermes of each machine | They cannot be recovered |
 | The app's project list | In the Hermes of each machine | Recreate the project in the app, pointing to the clone |
-| The agents' skills and plugins | Copied from the machine's default agent | They come from each machine's default |
+| The agents' skills | The ones Hermes ships, plus what each agent saved by itself. Nothing is copied from your own agent | `install.py` on the new machine; what an agent saved does not travel |
 
 ## Known limits
 
 - **The merge block is a command block.** The commands that merge and that push to `main` are blocked in every agent, but a merge hidden inside a script gets through. The complete block is GitHub branch protection.
 - **Lovelace writes instruction files without asking.** Hermes asks a person before any write to `AGENTS.md`, `CLAUDE.md`, `SOUL.md` or `.cursorrules`, and a card has nobody to answer. That protection is off for Lovelace alone, so a card can update a project's `AGENTS.md`. The switch is all or nothing: it also covers her own persona and this folder's `AGENTS.md`, which only the rules keep her away from.
-- **GitHub only.** The issue mirror and the scripts use the GitHub CLI.
+- **GitHub only, for now.** Each project declares its repository host, task system, commit identity and cloud account in its own `AGENTS.md`, and `tools/project.py` checks them against the machine. The issue mirror and the merge scripts still use the GitHub CLI: a project that declares another host stops at the check.
+- **The agents keep your `.env`.** Hermes copies the default agent's `.env` into every agent it creates. The skills, the memory file and the shared memory service are kept out by `install.py`.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".
 

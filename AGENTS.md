@@ -38,6 +38,7 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 
 - **Hermes first.** Use what Hermes already provides: the app, projects, the board, the agents' chats and messages. Add a script, a rule or a step only to cover a gap Hermes leaves, and name the gap. Propose the smallest change that solves the request.
 - **English.** Every file in this folder is written in English: documents, personas, comments and script messages. The owner may write in another language; the repository does not. The agents answer each owner in the owner's language, as `rules.md` says.
+- **The team and the projects stay apart.** No file here names a project, and no tool here depends on anything outside this folder: not on a skill, a memory or a server of the owner's own Hermes. What is specific to a project lives in the section "Hermes Agent Team" of that project's `AGENTS.md`, read by `tools/project.py`. `install.py` keeps the owner's skills and memory out of the agents, and `doctor` checks it.
 - **Public.** The repository is open: no file carries a private name, a machine path, a secret or a project name. `doctor` checks the paths and the names listed in `.local/names.txt`, which stays outside git.
 - **Three systems.** A new script is Python with no dependency. Build paths with `pathlib`, and find programs through the PATH.
 - **Portability has two checks.** `doctor` reads the files and blocks whatever ties the folder to one machine or one system. The `tests/` folder runs the scripts for real, against a fake Hermes and a fake GitHub, and continuous integration repeats that on Windows, Linux and macOS on every push. A script that starts using a new Hermes command gets its imitation in `tests/fake_cli.py` and a test.
@@ -66,5 +67,9 @@ For a proposal, `Request` gives way to `Proposal: <what the guardian proposed, a
 | The project's documents: decided on the cards of `wright` and `eames`, saved with the first issue | Not tested |
 | The owner seeing the sketch of the screen before implementation | Not tested |
 | `jobs` stopping at birth when the host or the task system is not GitHub | Not tested |
+| Agents without the owner's skills, memory file and shared memory service | Applied on macOS to the ten agents and checked by `doctor`; no card has run since |
+| `tools/project.py` comparing the project's section with the remote and the commit e-mail | Tested on every push, against a real git repository |
+| `tools/project.py --cloud` comparing the declared account with the one logged in | Tested against fake cloud tools only |
+| The agents running the check before acting, and `jobs` filling the section at birth | Not tested |
 
 Update this table when a piece is proven or breaks.

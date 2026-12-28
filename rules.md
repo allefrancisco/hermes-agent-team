@@ -30,6 +30,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | How the screen is laid out | `docs/interface.md` in the project, when the product has a screen | The owner sees the layout before it is built |
 | How it is published and kept running | `docs/operations.md` in the project, when something is published | Whoever comes next must not have to guess |
 | The project's index and its limits | `AGENTS.md` in the project | The one file Hermes loads in every session |
+| Where the project lives: repository, tasks, commit identity, cloud account | The section "Hermes Agent Team" of the project's `AGENTS.md` | The team knows nothing about a project except what the project declares |
 | The conversation with the owner | `bernstein`'s permanent chat, named "Bot Chat" in the app | One place to ask, follow, decide and ask for changes |
 
 ## The project's documents
@@ -40,6 +41,15 @@ A project must not depend on the board or on the issues to be understood and con
 - **A document is born when it has content.** Nobody creates an empty one.
 - **A decision is replaced, never erased.** The new one enters, and the old one stays, marked as replaced.
 - **The limits change only by a decision of the owner,** written on the card in the owner's words.
+
+## The team and the project stay apart
+
+The team is the same for every project, on any repository host and any cloud. It keeps nothing of a project, and a project keeps nothing of the team except the section "Hermes Agent Team" of its `AGENTS.md`.
+
+- **The project declares, the machine confirms.** Your persona gives the command that compares the section with the folder you are in: the `origin` remote and the commit e-mail. Run it before you act on a card. If it does not exit 0, block the card with the differences it printed and change nothing.
+- **Before any command on a cloud,** run the same command with `--cloud`: it also compares the account the cloud tool is logged into. A project that declares `Cloud: none` has no cloud to act on.
+- **Act only on what the section names:** that repository, that task system, that account. What is logged in or configured on the machine authorizes nothing.
+- **Nothing of a project goes into the operating model's folder,** and nothing you learned in one project is carried into another as a fact about it. What you save as a skill is the method, never the project's names, addresses or accounts.
 
 ## Language
 
@@ -55,7 +65,7 @@ The owner works on more than one machine, and the board does not travel. The iss
 - **Every state change of a card becomes a comment on the issue,** written by the agent that caused it and starting with that agent's name: started, blocked (with the reason), requested review (with the PR link), sent back (with the request), merged into `dev`.
 - The issue closes when the delivery reaches `main`: the PR from `dev` to `main` carries `Closes #N` for every issue in the delivery.
 - On another machine, open work is rebuilt from the open issues, their comments and the PRs.
-- **Today the team works on GitHub only.** A project on another repository host or another task system is an `Operating model gap:`. Do not reach it with another tool.
+- **The repository host and the task system are the ones the project declares.** Today the team has tools for GitHub only: the check command says so when a project declares another host, and that is an `Operating model gap:`. Do not reach it with another tool.
 
 ## Authority
 

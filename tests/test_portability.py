@@ -35,7 +35,7 @@ class Sandbox:
         self.save({"home": str(self.home), "config": {}, "tools": [], "cron": [], "cards": {}, "prs": {}})
         shims = self.base / "shims"
         shims.mkdir()
-        for program in ("hermes", "gh"):
+        for program in ("hermes", "gh", "aws", "az", "gcloud"):
             if os.name == "nt":
                 (shims / f"{program}.cmd").write_text(
                     f'@"{sys.executable}" "{FAKE}" {program} %*\r\n', encoding="utf-8")
@@ -140,6 +140,78 @@ class PortabilityTest(unittest.TestCase):
             self.assertEqual(config["memory.memory_enabled"], "false")
             self.assertEqual(config["memory.user_profile_enabled"], "false")
         self.assertNotIn("holds", self.box.tool("doctor.py").stdout)
+
+    def project(self, **changed):
+        """A real git repository whose AGENTS.md is the template, filled in."""
+        folder = Path(self.tmp.name) / "a project"
+        if not folder.is_dir():
+            folder.mkdir()
+            for command in (["init", "-q"], ["remote", "add", "origin", "https://token@github.com/Owner/Repo.git"],
+                            ["config", "user.email", "ana@example.com"]):
+                subprocess.run(["git", *command], cwd=folder, check=True, capture_output=True)
+        values = {"Repository host": "github", "Repository": "https://github.com/owner/repo", "Tasks": "github-issues",
+                  "Commit identity": "Ana <ana@example.com>", "Cloud": "none",
+                  "Cloud account": None, "Cloud region": None, "Secrets": "none"}
+        values.update(changed)
+        lines = []
+        for line in (REPO / "templates" / "AGENTS-project.md").read_text(encoding="utf-8").splitlines():
+            name = line[2:].split(":")[0] if line.startswith("- ") else None
+            if name in values:
+                line = None if values[name] is None else f"- {name}: {values[name]}"
+            if line is not None:
+                lines.append(line)
+        (folder / "AGENTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return str(folder)
+
+    def test_the_template_as_it_is_does_not_pass_the_check(self):
+        folder = Path(self.tmp.name) / "unfilled"
+        folder.mkdir()
+        shutil.copy(REPO / "templates" / "AGENTS-project.md", folder / "AGENTS.md")
+        result = self.box.tool("project.py", "check", str(folder))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("'Repository host' is not filled in", result.stdout)
+        self.assertIn("'Commit identity' is not filled in", result.stdout)
+        (folder / "AGENTS.md").write_text("# A project\n", encoding="utf-8")
+        self.assertIn("has no section", self.box.tool("project.py", "check", str(folder)).stdout)
+
+    def test_the_project_check_compares_declared_and_real(self):
+        ok = self.box.tool("project.py", "check", self.project())
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertNotIn("token", ok.stdout)
+        cases = {"the origin remote is": {"Repository": "https://github.com/owner/another"},
+                 "git commits here as": {"Commit identity": "Ana <other@example.com>"},
+                 "has no tools for the repository host": {"Repository host": "azure-devops", "Tasks": "azure-boards",
+                                                          "Repository": "https://dev.azure.com/o/p/_git/r"},
+                 "do not go with the host": {"Tasks": "azure-boards"},
+                 "is unknown": {"Repository host": "somewhere"}}
+        for finding, changed in cases.items():
+            result = self.box.tool("project.py", "check", self.project(**changed))
+            self.assertEqual(result.returncode, 1, finding)
+            self.assertIn(finding, result.stdout)
+            self.assertNotIn("token", result.stdout, "a credential in the remote must never be printed")
+
+    def test_the_cloud_check_refuses_another_account(self):
+        state = self.box.state()
+        state["cloud"] = {"aws": "111111111111"}
+        self.box.save(state)
+        declared = self.project(**{"Cloud": "aws", "Cloud account": "111111111111", "Cloud region": "sa-east-1"})
+        self.assertEqual(self.box.tool("project.py", "check", "--cloud", declared).returncode, 0)
+        other = self.project(**{"Cloud": "aws", "Cloud account": "222222222222", "Cloud region": "sa-east-1"})
+        self.assertEqual(self.box.tool("project.py", "check", other).returncode, 0, "without --cloud the account is not read")
+        result = self.box.tool("project.py", "check", "--cloud", other)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("is logged into '111111111111'", result.stdout)
+        not_logged = self.project(**{"Cloud": "gcp", "Cloud account": "p", "Cloud region": "r"})
+        self.assertIn("could not read the gcp account", self.box.tool("project.py", "check", "--cloud", not_logged).stdout)
+        none = self.box.tool("project.py", "check", "--cloud", self.project())
+        self.assertEqual(none.returncode, 1)
+        self.assertIn("declares no cloud", none.stdout)
+
+    def test_every_project_agent_is_told_to_run_the_check(self):
+        for agent in self.team:
+            persona = (REPO / "agents" / agent["name"] / "persona.md").read_text(encoding="utf-8")
+            if agent["name"] != "hammurabi":
+                self.assertIn("/tools/project.py\" check", persona, agent["name"])
 
     def test_the_routine_bridge_runs_from_outside_the_clone(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)

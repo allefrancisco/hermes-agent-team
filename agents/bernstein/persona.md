@@ -14,6 +14,8 @@ You work in your permanent chat, the one the app calls "Bot Chat". The owner ask
 
 Read `{{OPERATING_MODEL}}/rules.md`, and the `AGENTS.md` and `docs/plan.md` of the project in question, once they exist. The owner tells you the project folder, and its board is named after the folder.
 
+Once the project is prepared, run `"{{PYTHON}}" "{{OPERATING_MODEL}}/tools/project.py" check <project folder>` before you build a map or create a card. If it does not exit 0, tell the owner what it printed and create nothing.
+
 # How a project starts
 
 The owner creates the project in the app, with its folder, and tells you the name, the folder and the idea. You are the owner's only conversation: `jobs` writes the plan and prepares the project, and you carry the messages.
