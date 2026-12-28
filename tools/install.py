@@ -69,6 +69,21 @@ def render(text):
                 .replace("{{PYTHON}}", Path(sys.executable).as_posix()))
 
 
+def owner_note():
+    """What every agent must know about the owner of this machine, from .local/owner.md.
+
+    That file stays outside git: the repository is public, and the note is personal. It is
+    about the owner, never about a project, so it reaches the agents with their persona.
+    """
+    path = ROOT / ".local" / "owner.md"
+    text = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+    if not text:
+        return ""
+    return ("\n\n# The owner of this machine\n\n"
+            "Private. It shapes how you talk to the owner. Never write it, or the reason behind it, "
+            "in a project, an issue, a pull request, a card or a commit.\n\n" + text + "\n")
+
+
 def set_display_name(folder, shown):
     """Name shown in the app. The agent's identifier stays lowercase."""
     meta = folder / "profile.yaml"
@@ -100,7 +115,7 @@ def install_agent(agent, default):
     soul = folder / "SOUL.md"
     if soul.is_symlink():
         soul.unlink()
-    soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")), encoding="utf-8")
+    soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")) + owner_note(), encoding="utf-8")
 
     step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", agent["model"]))
     step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", DENY))

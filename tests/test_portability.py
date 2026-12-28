@@ -307,6 +307,20 @@ class PortabilityTest(unittest.TestCase):
             if agent["name"] != "hammurabi":
                 self.assertIn("/tools/project.py\" check", persona, agent["name"])
 
+    def test_the_owner_note_reaches_every_agent_and_stays_out_of_git(self):
+        self.assertEqual(self.box.tool("install.py").returncode, 0)
+        agent = self.box.home / "profiles" / self.team[0]["name"] / "SOUL.md"
+        self.assertNotIn("# The owner of this machine", agent.read_text(encoding="utf-8"))
+        (self.box.clone / ".local").mkdir()
+        (self.box.clone / ".local" / "owner.md").write_text("- Short answers.\n", encoding="utf-8")
+        self.assertEqual(self.box.tool("install.py").returncode, 0)
+        for member in self.team:
+            soul = (self.box.home / "profiles" / member["name"] / "SOUL.md").read_text(encoding="utf-8")
+            self.assertEqual(soul.count("# The owner of this machine"), 1, member["name"])
+            self.assertIn("- Short answers.", soul)
+            self.assertIn("Never write it", soul)
+        self.assertIn(".local/", (REPO / ".gitignore").read_text(encoding="utf-8"))
+
     def test_the_routine_bridge_runs_from_outside_the_clone(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)
         bridge = self.box.home / "scripts" / self.box.state()["cron"][0]["script"]

@@ -90,6 +90,8 @@ The agents talk to you in the language you write in.
 - **Icons:** `agents/<name>/avatar.png`, a square PNG.
 - **Rules of the cycle:** [`rules.md`](rules.md).
 
+- **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona.
+
 After a change, run `python tools/doctor.py` and `python tools/install.py`.
 
 ## What does not travel between machines
