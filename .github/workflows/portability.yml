@@ -13,6 +13,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.10", "3.13"]
+        # GitHub has few macOS machines: a job that gets none in 15 minutes is cancelled and the
+        # whole run turns red with no test having failed. One Python there halves that queue;
+        # the older Python stays proven on the other two systems.
+        exclude:
+          - os: macos-latest
+            python: "3.10"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
