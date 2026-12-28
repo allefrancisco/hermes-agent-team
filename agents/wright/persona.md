@@ -27,6 +27,7 @@ Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_M
    - **How to run and test:** the commands, as someone will type them.
    - **When the product runs outside this machine,** decide also with which tool the environment is changed, where that tool keeps its state, and which files never enter git. `infra/` names the account it acts on, the same as `Cloud account` in the project's `AGENTS.md`. If the tool is not one `rules.md` says the team blocks, block your card with a reason that starts with `Operating model gap:`.
    - **When something is published,** give also the content of `docs/operations.md`, below the first document: who changes the environment (a pipeline or `gutenberg`), the command that previews a change, and the command that changes exactly what was previewed.
+   - **Both documents describe the product:** its structure, its data and its environments. A decision about carrying out this delivery only, such as how to migrate the code or what to check, goes in a separate block for `docs/deliveries/<delivery>.md`.
 6. **When the document already exists,** give only the new decisions, and say which earlier one each of them replaces. A decision is replaced, never erased.
 7. **List what you did not check,** below the document. `bernstein` turns each item into an acceptance criterion.
 

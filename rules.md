@@ -25,7 +25,8 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 | Who is doing it now | **card** on the project board | The dispatcher opens the right agent, on its own branch |
 | The team's work | **`dev`** branch | The team integrates and validates there without waiting for the owner |
 | What the owner approved | **`main`** branch | Changes only through a PR merged by the owner |
-| The plan | `docs/plan.md` in the project | Travels with the code |
+| The product: what it is, who it is for, the acceptance criteria | `docs/plan.md` in the project | Travels with the code |
+| What one delivery does that is not the product: a migration, a cleanup, a check | `docs/deliveries/<delivery>.md` in the project | The product documents keep describing the product |
 | Why the code is the way it is, and how to run and test it | `docs/architecture.md` in the project | A decision left on a card or on a closed issue is lost to the next delivery |
 | How the screen is laid out | `docs/interface.md` in the project, when the product has a screen | The owner sees the layout before it is built |
 | How it is published and kept running | `docs/operations.md` in the project, when something is published | Whoever comes next must not have to guess |
@@ -37,6 +38,7 @@ Hermes provides the agents, the project and the board. These rules are what Herm
 
 A project must not depend on the board or on the issues to be understood and continued.
 
+- **The documents describe the product, not the delivery.** `plan.md`, `architecture.md`, `interface.md` and `operations.md` say what the product is, how it is built, how it looks and how it runs. The plan and the decisions of carrying out one delivery, such as how to migrate it, go to `docs/deliveries/<delivery>.md`. After any delivery, the product documents still describe the product as it is.
 - **The specialist decides, the implementer saves, the reviewer checks.** `wright` and `eames` write the content of their document in the summary of their card. It goes into the first issue of the delivery, and `lovelace` saves it word for word together with the code. The content of `docs/operations.md` comes from `wright` the same way. No document reaches `dev` before the code it describes.
 - **A document is born when it has content.** Nobody creates an empty one.
 - **A decision is replaced, never erased.** The new one enters, and the old one stays, marked as replaced.

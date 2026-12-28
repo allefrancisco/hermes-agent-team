@@ -34,9 +34,10 @@ What the team does not do without the owner's decision written on the card. This
 | `docs/architecture.md` | The structural decisions, each with its reason and the alternative discarded, and how to run and test | From the first delivery |
 | `docs/interface.md` | The screen decisions, with a sketch for each width | The product has a screen |
 | `docs/operations.md` | The environments, how to publish, where the logs are, what to do when it fails | Something is published |
+| `docs/deliveries/<delivery>.md` | What one delivery does that is not the product: a migration, a cleanup, a check | That delivery needs it |
 | `infra/` | The environments as code | A card creates one |
 
-A document that is not there yet has nothing to say. Do not create it empty.
+These documents describe the product, except `docs/deliveries/`. A document that is not there yet has nothing to say. Do not create it empty.
 
 ## How work moves
 
