@@ -109,23 +109,33 @@ def repository_of(link):
 def pr_view(url):
     where, number = locate(url), pr_number(url)
     if where["host"] == GITHUB:
-        data = json.loads(call("gh", "pr", "view", url, "--json", "state,baseRefName,headRefName"))
-        return {"state": data["state"], "base": data["baseRefName"], "head": data["headRefName"]}
+        data = json.loads(call("gh", "pr", "view", url, "--json", "state,baseRefName,headRefName,title"))
+        return {"state": data["state"], "base": data["baseRefName"], "head": data["headRefName"],
+                "title": data.get("title") or ""}
     data = json.loads(az(where, "repos", "pr", "show", "--id", number))
     state = {"active": OPEN, "completed": MERGED}.get(data["status"], CLOSED)
     short = lambda ref: re.sub(r"^refs/heads/", "", ref or "")  # noqa: E731
     return {"state": state, "base": short(data["targetRefName"]), "head": short(data["sourceRefName"]),
-            "detail": data.get("mergeStatus") or ""}
+            "detail": data.get("mergeStatus") or "", "title": data.get("title") or ""}
 
 
 def pr_merge(url):
-    """Squash the pull request into its target and delete its branch. The caller checks the target first."""
+    """Squash the pull request into its target and delete its branch. The caller checks the target first.
+
+    The commit it leaves carries the title of the pull request. Left alone, each host writes its
+    own message: Azure DevOps "Merge pull request N from <branch> into <target>", and GitHub the
+    message of the commit when the pull request has only one. The history of the team branch would
+    then not say what entered it.
+    """
     where, number = locate(url), pr_number(url)
+    title = " ".join(pr_view(url)["title"].split())  # one line: a line break in an argument breaks on Windows
     if where["host"] == GITHUB:
-        call("gh", "pr", "merge", url, "--squash", "--delete-branch")
+        call("gh", "pr", "merge", url, "--squash", "--delete-branch",
+             *(["--subject", f"{title} (#{number})"] if title else []))
     else:
         az(where, "repos", "pr", "update", "--id", number, "--status", "completed",
-           "--squash", "true", "--delete-source-branch", "true")
+           "--squash", "true", "--delete-source-branch", "true",
+           *(["--merge-commit-message", f"Merged PR {number}: {title}"] if title else []))
 
 
 def pr_create(where, base, head, title, body, closes):

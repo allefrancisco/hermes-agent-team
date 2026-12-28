@@ -106,7 +106,8 @@ def gh(args, state):
         if "--jq" in args:
             print(pr["state"])
         else:
-            print(json.dumps({"state": pr["state"], "baseRefName": pr["base"], "headRefName": pr["head"]}))
+            print(json.dumps({"state": pr["state"], "baseRefName": pr["base"], "headRefName": pr["head"],
+                              "title": pr.get("title", "")}))
         return 0
     issues = state.setdefault("issues", {})
     if args[:2] == ["pr", "create"]:
@@ -142,7 +143,7 @@ def gh(args, state):
         print(json.dumps([{"number": int(n), "title": i["title"], "state": i["state"]} for n, i in issues.items()]))
         return 0
     if args[:2] == ["pr", "merge"]:
-        state["prs"][args[2]]["state"] = "MERGED"
+        state["prs"][args[2]].update(state="MERGED", commit=option(args, "--subject"))
         save(state)
         return 0
     return unknown("gh", args)
@@ -168,12 +169,13 @@ def az(args, state):
             return 1
         status = {"OPEN": "active", "MERGED": "completed"}.get(pr["state"], "abandoned")
         print(json.dumps({"status": status, "targetRefName": f"refs/heads/{pr['base']}",
-                          "sourceRefName": f"refs/heads/{pr['head']}", "mergeStatus": pr.get("merge", "succeeded")}))
+                          "sourceRefName": f"refs/heads/{pr['head']}", "mergeStatus": pr.get("merge", "succeeded"),
+                          "title": pr.get("title", "")}))
         return 0
     if args[:3] == ["repos", "pr", "update"]:
         pr = find(option(args, "--id"))
         if option(args, "--status") == "completed" and not pr.get("policy"):
-            pr["state"] = "MERGED"
+            pr.update(state="MERGED", commit=option(args, "--merge-commit-message"))
         save(state)
         print("{}")
         return 0

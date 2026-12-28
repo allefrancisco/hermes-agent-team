@@ -237,7 +237,9 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual(self.repo(folder, "merge_dev.py", pr_link).returncode, 1, "only the reviewer merges")
         merged = self.repo(folder, "merge_dev.py", pr_link, profile=reviewer)
         self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
-        self.assertEqual(self.box.state()["prs"][pr_link]["state"], "MERGED")
+        after = self.box.state()["prs"][pr_link]
+        self.assertEqual(after["state"], "MERGED")
+        self.assertIn("A part", after["commit"], "the commit on the team branch carries the title of the pull request")
         return pr
 
     def test_one_delivery_on_github(self):
