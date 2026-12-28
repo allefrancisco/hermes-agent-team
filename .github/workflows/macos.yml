@@ -1,0 +1,23 @@
+name: macos
+
+# The same checks as portability.yml, on macOS, once a day and on demand. GitHub has few macOS
+# machines, so a push does not wait for one. Run it by hand from the Actions tab, or with
+# `gh workflow run macos`.
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: macos-latest / Python 3.13
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Portability rules
+        run: python tools/doctor.py
+      - name: Scripts running for real
+        run: python -m unittest discover -s tests -v
