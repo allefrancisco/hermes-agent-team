@@ -81,7 +81,7 @@ The agents talk to you in the language you write in.
 - **A card in Blocked:** ask Bernstein what is missing. Blocked almost always means waiting for someone, not an error.
 - **`Operating model gap:`** Bernstein tells you what stopped and why. Open a session in this folder and bring it to the guardian; when the fix is installed, tell Bernstein to unblock the card.
 - **Merged, and the card did not complete within 5 minutes:** check that the routine "Sync merges with the board" exists, with `hermes cron list`.
-- **After a `git pull` of this folder:** run `python tools/install.py` again.
+- **After a `git pull` of this folder:** check that the clone is on `main`, then run `python tools/install.py` again.
 
 ## Adapt
 
@@ -94,7 +94,7 @@ The agents talk to you in the language you write in.
 - **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona. Write only how to answer you, never the reason or any personal data.
 - **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the model, the provider, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings, and in the guardian the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. How the agents answer you survives an update only in `.local/owner.md`.
 
-After a change, run `python tools/doctor.py` and `python tools/install.py`.
+After a change, run `python tools/doctor.py`. Install with `python tools/install.py` once the change is on `main`, with the clone on `main`.
 
 ## What does not travel between machines
 
@@ -118,6 +118,18 @@ After a change, run `python tools/doctor.py` and `python tools/install.py`.
 - **The agents keep your `.env`.** Hermes copies the default agent's `.env` into every agent it creates. The skills, the memory file and the shared memory service are kept out by `install.py`.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".
+
+## Contributing
+
+| branch | what it holds | how it changes |
+|---|---|---|
+| `dev` | The work in progress | A direct push, after the owner's ok on the diff |
+| `main` | What is approved and installed | Only a PR from `dev`. A direct push is refused |
+
+- **Checks.** `secrets` (Gitleaks) runs on every push and every PR. On the PR to `main`, `portability` runs `doctor` and the tests on Linux, Windows and macOS. Linux and Windows must pass; macOS runs but does not hold the merge, because GitHub often has no macOS machine for it.
+- **Proof in the PR.** The description of the PR to `main` says which commands ran, what they returned, and what is still not proven.
+- **Install from `main` only.** Keep your clone on `main` when you run `python tools/install.py`. A clone on `dev` or on a branch installs work nobody approved yet.
+- **Who changes this folder.** A session in this folder, the guardian, under the contract in [`AGENTS.md`](AGENTS.md).
 
 ## For maintainers
 
