@@ -100,6 +100,8 @@ A piece of work costs the owner's time in proportion to what it can break, not t
 - **Light work goes on one card, to one agent, in one round.** Light is work that only reads or measures, or that changes only documents, and that can be undone. No "Decide the structure" card before it, no method written and rehearsed before the reading, no critique and no separate validation. The agent does it, says what it found and what it did not check, and completes the card.
 - **The full cycle is for what can break something:** product code, `infra/`, anything that writes outside the repository, and anything that cannot be undone.
 - **Documents of one delivery travel together:** one card and one PR for all of them, reviewed once. A line in a document is never a delivery of its own.
+- **Correcting a document that already exists goes straight to `lovelace`.** The card names what changed and where it was measured; she writes the words in the files and opens the PR. It is not a structural decision: no card for `wright`, no patch prepared by another agent, no hash of the text.
+- **Nobody is asked for a patch.** `wright`, `eames`, `socrates` and `turing` answer in words, in the summary of their card; `lovelace` writes the files. Hermes refuses a write to any file named `AGENTS.md`, even a draft copy, to every agent that does not save instruction files. That refusal is not an `Operating model gap:`: the card went to the wrong agent.
 - **A delivery document holds results and decisions.** The commands live in a script file beside it. Nobody writes down a method longer than the work it describes.
 
 ## Environments

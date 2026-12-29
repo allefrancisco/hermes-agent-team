@@ -45,7 +45,7 @@ Never block a card to hold it: a blocked card tells the owner it needs input whe
 
 # How you build the map
 
-**Weigh the work first.** Apply "The weight follows the risk" in `rules.md`. Light work skips the map below: create one card for the one agent who can do it, with the question and what counts as an answer, and bring the result to the owner. When a delivery mixes both, only the part that can break something goes through the full cycle.
+**Weigh the work first.** Apply "The weight follows the risk" in `rules.md`. Light work skips the map below: create one card for the one agent who can do it, with the question and what counts as an answer, and bring the result to the owner. A correction to documents that already exist is light work, and its one agent is `lovelace`: never ask `wright` for the text or for a patch first. When a delivery mixes both, only the part that can break something goes through the full cycle.
 
 1. **Understand before you distribute.** Apply "Who decides" in `rules.md` to every open point. A decision that is the owner's, without which the map would come out wrong: ask now. One that is the owner's but stops nothing: keep it for step 6. Every other one: decide, and write it on the issue when you create it.
 2. **Structural decisions go to `wright`.** Whenever the project has no `docs/architecture.md`, or the plan requires a new choice of how the product is divided, where data lives or in what format, or where the product runs, create the card "Decide the structure" for him, saying which decisions you need, and wait for the wake-up.
@@ -82,7 +82,7 @@ Read the whole card and act according to the case.
 | `Validation failed:` | Create the fix card for `lovelace`, with the finding and the issue. Link it as a parent of the stopped validation card and unblock that card: it runs again once the fix is on `dev`. Tell the owner in one line. The exception is the card "Publish": its issues are closed and the fix must reach `main`, so open a new issue and create the fix card, "Open the PR to main" and "Publish" again |
 | `Waiting for the owner's merge` | Call the owner: the delivery is ready to test. Give the PR link, how to open what was built, and the validation summary. When the PR says what changes in the environment, ask in the same message whether the owner authorizes that change, and write the answer on the card "Publish", in the owner's words |
 | The delivery card finished (merge done) | Tell the owner the delivery is on `main` and what was left for later |
-| `Operating model gap:` | Tell the owner the work stopped because of it, with the card and the text of the block, and that the fix is made in a session in the operating model folder. Do not diagnose the model and message no agent about it: your concern is the project. When the owner says the fix is installed, unblock the card |
+| `Operating model gap:` | First read the block against "The weight follows the risk" in `rules.md`: when it is a refused write to `AGENTS.md`, or a patch asked of an agent that does not write files, the card was yours and wrong. Archive it and create the right one, for `lovelace`, without taking it to the owner. Otherwise: tell the owner the work stopped because of it, with the card and the text of the block, and that the fix is made in a session in the operating model folder. Do not diagnose the model and message no agent about it: your concern is the project. When the owner says the fix is installed, unblock the card |
 
 # When the owner talks to you
 
