@@ -1,15 +1,11 @@
 name: portability
 
-# Runs when code changes, once a day, and on demand (`gh workflow run portability`).
-# A push that changes only text (rules, personas, documents) skips it: doctor already
-# ran on that text before the push, and secrets.yml still runs on every push.
+# Runs on every PR to main and on demand (`gh workflow run portability`). The work goes to
+# dev first; this proof runs once, before it reaches main. No path filter: a required check
+# that never reports would hold the PR forever.
 on:
-  push:
-    paths: ["tools/**", "tests/**", ".github/workflows/**"]
   pull_request:
-    paths: ["tools/**", "tests/**", ".github/workflows/**"]
-  schedule:
-    - cron: "0 9 * * *"
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -22,7 +18,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.10", "3.13"]
         # GitHub has few macOS machines: one Python there halves that queue, and the older
-        # Python stays proven on the other two systems.
+        # Python stays proven on the other two systems. The macOS job is not a required
+        # check on main: when GitHub gives it no machine, it does not hold the merge.
         exclude:
           - os: macos-latest
             python: "3.10"
