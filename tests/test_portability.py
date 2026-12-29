@@ -110,7 +110,11 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual([a["name"] for a in self.team if a.get("changes_cloud")], ["gutenberg"],
                          "only the delivery agent changes an environment")
         self.assertEqual(state.get("plugins", {}), {}, "without routes on this machine no plugin is installed")
-        self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
+        board = state["config"]["default"]
+        self.assertEqual(board["kanban.auto_decompose"], "false")
+        self.assertEqual(board["kanban.default_assignee"], "", "a card with no assignee must never run")
+        self.assertEqual((board["kanban.max_in_progress"], board["kanban.max_in_progress_per_profile"]), ("3", "1"),
+                         "parallel work starts at three cards, one per agent")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
     def models(self, data):
@@ -314,7 +318,11 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual("Closes #1" in pr["body"], closes_in_body)
         self.assertEqual(self.repo(folder, "repo.py", "pr-comment", pr_link, "--body-file", str(text)).returncode, 0)
         self.assertIn("First line", self.box.state()["prs"][pr_link]["comments"][0])
-        self.assertEqual(json.loads(self.repo(folder, "repo.py", "pr-view", pr_link).stdout)["state"], "OPEN")
+        seen = json.loads(self.repo(folder, "repo.py", "pr-view", pr_link).stdout)
+        self.assertEqual((seen["state"], seen["title"]), ("OPEN", "A part"))
+        self.assertIn("Second line", seen["body"], "the reviewer reads the author's description in the PR")
+        self.assertEqual(len(seen["comments"]), 1, "only what people wrote, not the host's own notes")
+        self.assertIn("First line", seen["comments"][0])
 
         reviewer = next(a["name"] for a in self.team if a.get("merges_dev"))
         self.assertEqual(self.repo(folder, "merge_dev.py", pr_link).returncode, 1, "only the reviewer merges")
@@ -374,6 +382,110 @@ class PortabilityTest(unittest.TestCase):
         result = self.box.tool("sync_merged.py")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.box.state()["cards"]["project"]["t"]["status"], "done")
+
+    def test_sync_closes_the_work_items_of_a_merged_pull_request_on_azure_devops(self):
+        merged = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/9"
+        still_open = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/10"
+        item = {"title": "A part", "type": "Issue", "body": "", "comments": [], "state": "To Do"}
+        state = self.box.state()
+        state["cards"] = {"project": {"t": {"status": "blocked", "reason": WAITING + merged},
+                                      "u": {"status": "blocked", "reason": WAITING + still_open}}}
+        state["prs"] = {merged: {"state": "MERGED", "base": "main", "head": "dev", "closes": ["1", "2", "3"]},
+                        still_open: {"state": "OPEN", "base": "main", "head": "dev", "closes": ["4"]}}
+        state["items"] = {"1": dict(item), "2": dict(item, finished_states=["Closed"]),
+                          "3": dict(item, state="Done"), "4": dict(item)}
+        self.box.save(state)
+        result = self.box.tool("sync_merged.py")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("closed #1, #2", result.stdout)
+        items = self.box.state()["items"]
+        self.assertEqual([items[n]["state"] for n in "1234"], ["Done", "Closed", "Done", "To Do"],
+                         "each process gets its own finished state; an open PR closes nothing")
+        self.assertEqual(self.box.state()["cards"]["project"]["t"]["status"], "done")
+
+    def test_a_work_item_that_will_not_close_is_reported_and_the_card_still_completes(self):
+        link = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/9"
+        state = self.box.state()
+        state["cards"] = {"project": {"t": {"status": "blocked", "reason": WAITING + link}}}
+        state["prs"] = {link: {"state": "MERGED", "base": "main", "head": "dev", "closes": ["1"]}}
+        state["items"] = {"1": {"title": "A", "type": "Issue", "body": "", "comments": [], "state": "Active",
+                                "finished_states": ["Resolved"]}}
+        self.box.save(state)
+        result = self.box.tool("sync_merged.py")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("did not close", result.stdout)
+        self.assertIn("Close them by hand", result.stdout)
+        self.assertEqual(self.box.state()["cards"]["project"]["t"]["status"], "done")
+
+    def skill_folder(self, agent, skill):
+        return self.box.home / "profiles" / agent / "skills" / "agent-team" / skill
+
+    def test_install_lists_the_team_skills_and_installs_them_only_when_asked(self):
+        carried = [(a["name"], s.name) for a in self.team
+                   for s in sorted((REPO / "agents" / a["name"] / "skills").glob("*")) if (s / "SKILL.md").is_file()]
+        self.assertTrue(carried, "the team carries at least one skill")
+        agent, skill = carried[0]
+        label = f"{agent}/{skill}"
+
+        listed = self.box.tool("install.py")
+        self.assertEqual(listed.returncode, 0, listed.stdout + listed.stderr)
+        self.assertIn(f"team skills, not installed (run with --skills to install them): {label}", listed.stdout)
+        self.assertFalse(self.skill_folder(agent, skill).exists(), "without --skills nothing is installed")
+
+        first = self.box.tool("install.py", "--skills")
+        self.assertIn(f"{label}: installed", first.stdout)
+        page = self.skill_folder(agent, skill) / "SKILL.md"
+        self.assertEqual(page.read_bytes(), (REPO / "agents" / agent / "skills" / skill / "SKILL.md").read_bytes())
+        self.assertIn(f"{label}: up to date", self.box.tool("install.py", "--skills").stdout)
+
+        team_page = self.box.clone / "agents" / agent / "skills" / skill / "SKILL.md"
+        team_page.write_text(team_page.read_text(encoding="utf-8") + "\n- A new lesson.\n", encoding="utf-8")
+        self.assertIn(f"{label}: updated", self.box.tool("install.py", "--skills").stdout,
+                      "a skill the agent did not change follows the team")
+        self.assertIn("A new lesson", page.read_text(encoding="utf-8"))
+
+        page.write_text(page.read_text(encoding="utf-8") + "\n- What the agent learned.\n", encoding="utf-8")
+        team_page.write_text(team_page.read_text(encoding="utf-8") + "\n- Another lesson.\n", encoding="utf-8")
+        kept = self.box.tool("install.py", "--skills")
+        self.assertEqual(kept.returncode, 0, kept.stdout + kept.stderr)
+        self.assertIn(f"{label}: changed by the agent, left as it is. Choose with --replace {label} "
+                      f"or --keep-both {label}", kept.stdout)
+        self.assertIn("What the agent learned", page.read_text(encoding="utf-8"))
+        self.assertNotIn("Another lesson", page.read_text(encoding="utf-8"))
+
+        both = self.box.tool("install.py", "--skills", "--keep-both", label)
+        self.assertIn(f"saved the team's as '{skill}-team'", both.stdout)
+        self.assertIn("What the agent learned", page.read_text(encoding="utf-8"))
+        copy = (self.skill_folder(agent, f"{skill}-team") / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f"name: {skill}-team\n", copy)
+        self.assertIn("Another lesson", copy)
+
+        replaced = self.box.tool("install.py", "--skills", "--replace", label)
+        self.assertIn(f"{label}: replaced the agent's version", replaced.stdout)
+        self.assertEqual(page.read_bytes(), team_page.read_bytes())
+
+        refused = self.box.tool("install.py", "--skills", "--replace", "nobody/nothing")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("no team skill named nobody/nothing", refused.stderr)
+        self.assertEqual(self.box.tool("install.py", "--replace", label).returncode, 1, "a choice needs --skills")
+
+    def test_install_finds_a_team_skill_the_agent_already_holds_elsewhere(self):
+        agent, skill = next((a["name"], s.name) for a in self.team
+                            for s in sorted((REPO / "agents" / a["name"] / "skills").glob("*")))
+        own = self.box.home / "profiles" / agent / "skills" / "its-own-category" / skill
+        shutil.copytree(REPO / "agents" / agent / "skills" / skill, own)
+        result = self.box.tool("install.py", "--skills")
+        self.assertIn(f"{agent}/{skill}: up to date", result.stdout)
+        self.assertFalse(self.skill_folder(agent, skill).exists(), "the same skill is not installed twice")
+
+    def test_doctor_checks_the_team_skills(self):
+        folder = self.box.clone / "agents" / self.team[0]["name"] / "skills" / "Bad_Name"
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text("---\nname: other\n---\n\nText.\n", encoding="utf-8")
+        report = self.box.tool("doctor.py").stdout
+        for finding in ("the 'name' in SKILL.md must be 'Bad_Name'", "SKILL.md has no 'description'",
+                        "a skill name is lowercase words joined by '-'"):
+            self.assertIn(finding, report)
 
     def test_the_cloud_check_refuses_another_account(self):
         state = self.box.state()

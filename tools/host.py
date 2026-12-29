@@ -27,7 +27,8 @@ AZURE_DESCRIPTION_LIMIT = 3800  # Azure DevOps refuses a pull request descriptio
 # A project that already exists has work items of its own: the team marks the ones it creates and lists only those.
 AZURE_TAG = "agent-team"
 # The state names that mean finished, across the Azure DevOps process templates.
-AZURE_FINISHED = "'Done', 'Closed', 'Removed'"
+AZURE_FINISHED_STATES = ("Done", "Closed", "Removed")
+AZURE_FINISHED = ", ".join(f"'{state}'" for state in AZURE_FINISHED_STATES)
 OPEN, MERGED, CLOSED = "OPEN", "MERGED", "CLOSED"
 
 
@@ -106,17 +107,61 @@ def repository_of(link):
 
 # ---------------------------------------------------------------- pull requests
 
-def pr_view(url):
+def pr_view(url, full=False):
+    """State, branches and title of a pull request; with `full`, also its description and comments.
+
+    The reviewer reads what the author claims there, in the PR itself, and nowhere else.
+    """
     where, number = locate(url), pr_number(url)
     if where["host"] == GITHUB:
-        data = json.loads(call("gh", "pr", "view", url, "--json", "state,baseRefName,headRefName,title"))
-        return {"state": data["state"], "base": data["baseRefName"], "head": data["headRefName"],
-                "title": data.get("title") or ""}
+        fields = "state,baseRefName,headRefName,title" + (",body,comments" if full else "")
+        data = json.loads(call("gh", "pr", "view", url, "--json", fields))
+        found = {"state": data["state"], "base": data["baseRefName"], "head": data["headRefName"],
+                 "title": data.get("title") or ""}
+        if full:
+            found["body"] = data.get("body") or ""
+            found["comments"] = [c.get("body", "") for c in data.get("comments") or []]
+        return found
     data = json.loads(az(where, "repos", "pr", "show", "--id", number))
     state = {"active": OPEN, "completed": MERGED}.get(data["status"], CLOSED)
     short = lambda ref: re.sub(r"^refs/heads/", "", ref or "")  # noqa: E731
-    return {"state": state, "base": short(data["targetRefName"]), "head": short(data["sourceRefName"]),
-            "detail": data.get("mergeStatus") or "", "title": data.get("title") or ""}
+    found = {"state": state, "base": short(data["targetRefName"]), "head": short(data["sourceRefName"]),
+             "detail": data.get("mergeStatus") or "", "title": data.get("title") or ""}
+    if full:
+        found["body"] = data.get("description") or ""
+        threads = json.loads(az(where, "devops", "invoke", "--area", "git", "--resource", "pullRequestThreads",
+                                "--route-parameters", f"project={where['project']}", f"repositoryId={where['repo']}",
+                                f"pullRequestId={number}", "--http-method", "GET", "--api-version", "7.1"))
+        # Only what people wrote: Azure DevOps also logs votes and pushes as "system" comments.
+        found["comments"] = [c.get("content", "") for t in threads.get("value", []) for c in t.get("comments", [])
+                             if c.get("commentType") in ("text", 1) and c.get("content")]
+    return found
+
+
+def pr_close_linked(url):
+    """Close the tasks linked to a merged pull request, where the host does not do it by itself.
+
+    GitHub closes an issue named by `Closes #N` with the merge. Azure DevOps keeps a linked
+    work item open: each one is moved to the first finished state its process accepts.
+    Returns the numbers it closed.
+    """
+    where, number = locate(url), pr_number(url)
+    if where["host"] == GITHUB:
+        return []
+    closed = []
+    for item in json.loads(az(where, "repos", "pr", "work-item", "list", "--id", number)):
+        if item.get("fields", {}).get("System.State") in AZURE_FINISHED_STATES:
+            continue
+        for state in AZURE_FINISHED_STATES[:2]:  # 'Done' (Basic, Scrum) or 'Closed' (Agile, CMMI)
+            try:
+                az(where, "boards", "work-item", "update", "--id", str(item["id"]), "--state", state)
+            except HostError:
+                continue
+            closed.append(str(item["id"]))
+            break
+        else:
+            raise HostError(f"work item #{item['id']} accepts neither 'Done' nor 'Closed'")
+    return closed
 
 
 def pr_merge(url):

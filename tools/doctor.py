@@ -5,7 +5,7 @@ Usage:
   python tools/doctor.py
 
 Checks the team (agents/team.json — each agent's level and who delegates —, each
-agent's persona and icon), the models file of this machine (.local/models.json,
+agent's persona, icon and the skills the team carries), the models file of this machine (.local/models.json,
 when there is one) and the example in templates/, and the portability rules,
 which hold for Windows, Linux and macOS:
   - no file carries a machine path, a private name or "~/";
@@ -96,6 +96,29 @@ def check_team():
         findings.append("team.json: exactly one agent must have merges_dev")
     if sum(1 for a in team() if a.get("delegates")) != 1:
         findings.append("team.json: exactly one agent must have delegates")
+
+
+def check_skills():
+    """The skills the team carries: one folder per skill, with a SKILL.md that names it."""
+    for agent in team():
+        root = ROOT / "agents" / agent["name"] / "skills"
+        if not root.is_dir():
+            continue
+        for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+            where = f"agents/{agent['name']}/skills/{folder.name}"
+            page = folder / "SKILL.md"
+            if not page.is_file():
+                findings.append(f"{where}: SKILL.md is missing")
+                continue
+            text = page.read_text(encoding="utf-8").replace("\r\n", "\n")  # a Windows checkout may add \r
+            head = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+            fields = dict(re.findall(r"^(\w+): *(.+)$", head.group(1), re.MULTILINE)) if head else {}
+            if fields.get("name") != folder.name:
+                findings.append(f"{where}: the 'name' in SKILL.md must be '{folder.name}'")
+            if not fields.get("description"):
+                findings.append(f"{where}: SKILL.md has no 'description'")
+            if not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$", folder.name):
+                findings.append(f"{where}: a skill name is lowercase words joined by '-'")
 
 
 def check_python(rel, path):
@@ -209,6 +232,7 @@ def main():
         sys.exit(0 if sys.argv[1] in ("-h", "--help") else 1)
     check_team()
     check_models()
+    check_skills()
     check_files()
     check_messages()
     check_installed()

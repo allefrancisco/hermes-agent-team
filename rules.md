@@ -118,11 +118,14 @@ An environment is wherever the product runs outside this machine. The files that
 
 **Done means merged into `main` and, when the delivery has a "Publish" card, published.**
 
-**One card at a time, until the owner allows parallel work.**
+**Cards run together when they are independent:** neither needs the result of the other, and they do not change the same file. Every other pair runs one after the other, linked as parent and child. The board runs at most three cards at a time, and one per agent.
+
+**Two PRs that touch the same lines:** the second merge into `dev` fails, and `merge_dev.py` refuses without touching `dev`. `deming` sends that card back to its author, who brings the branch up to date with `dev` and asks for review again.
 
 ## When something stops
 
 - **A decision, access or information is missing:** block the card and say exactly what is missing. `bernstein` settles a decision that "Who decides" leaves to the team, and takes to the owner only the ones that are the owner's.
+- **A card does not wait for something outside it.** When a criterion depends on an event you do not control, such as a log entry, a deploy or another system, check once. If it has not happened, block the card with what you measured, how and when. No `sleep`, no polling loop, and no waiting time or limit the owner did not approve.
 - **Validation failed:** block your card with a reason that starts with `Validation failed:` followed by the finding.
 - **A tool or a rule of this operating model is missing:** block the card with a reason that starts with `Operating model gap:`. The owner takes it to the guardian: no agent working on a project diagnoses or changes the operating model.
 - **Never work around** a block, a rule or a gap.
@@ -140,3 +143,8 @@ An environment is wherever the product runs outside this machine. The files that
 
 - State only what you checked, and say how you checked it.
 - A reviewer checks the code and also what the author claims to have done.
+- **What an agent did is on the card, the issue and the PR.** Read a PR with `repo.py pr-view`: it gives the description and the comments. Never read another agent's profile, sessions or conversation. A claim that is not on the PR was not made, and the reviewer sends the card back for it.
+
+## Running a script
+
+- **A script goes into a file and runs from there.** Hermes holds a command that carries a script inside it, such as `python -c`, a heredoc or `bash -c`, or that is too long, until a person approves it, and a card has nobody to approve. Write the script to a file in your scratch folder and run that file.

@@ -10,7 +10,8 @@ The delivery agent leaves the card blocked with the reason
 "Delivery validated. Waiting for the owner's merge: <PR link>". The merge is
 the owner's act, done wherever the owner likes. This script reads the blocked
 cards, asks the repository host for the state of each one's PR and completes the card once
-the merge is done. It never merges.
+the merge is done. It never merges. On a host that keeps the tasks of a merged PR
+open (Azure DevOps), it also closes the tasks linked to that PR.
 
 The routine created by install.py runs this script every 2 minutes. It prints
 only when something happened, so the routine stays silent the rest of the time.
@@ -81,15 +82,22 @@ def sync(board, dry_run):
                 print(f"[{board}] {task_id}: waiting for the owner's merge ({url})")
             continue
         if dry_run:
-            print(f"[{board}] {task_id}: merged at {url}; would complete the card")
+            print(f"[{board}] {task_id}: merged at {url}; would close its linked tasks and complete the card")
             continue
+        try:
+            closed = host.pr_close_linked(url)
+        except host.HostError as error:
+            print(f"[{board}] {task_id}: merged, but its linked tasks did not close: {error}. "
+                  f"Close them by hand.")
+            closed, ok = [], False
         done = kanban(board, "complete", task_id, "--summary", f"Merged by the owner: {url}")
         if done.returncode != 0:
             print(f"[{board}] {task_id}: merged, but the card did not complete: "
                   f"{(done.stderr or done.stdout).strip()}")
             ok = False
             continue
-        print(f"[{board}] {task_id}: merged at {url}; card completed")
+        print(f"[{board}] {task_id}: merged at {url}; card completed"
+              + (f"; closed {', '.join('#' + n for n in closed)}" if closed else ""))
     return ok
 
 
