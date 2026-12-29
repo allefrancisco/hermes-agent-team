@@ -90,6 +90,16 @@ The owner's attention is the scarcest thing in a project. A question the rules o
 - **A stricter reading is applied on the issue.** The "Limits" section of the project still changes only by a decision of the owner.
 - **A question that does not stop the work waits.** A question stops the work only when no card can start or continue without the answer. The others go to the owner together, at the next point where the owner's ok is asked anyway: the plan, the map or the delivery.
 - **At that point the owner also gets the decisions made since the last one,** one line each, and can reverse any of them.
+- **An authorization is asked once, with its condition.** When the owner's answer depends on a result nobody has yet, ask in one message: what will be checked, what the team does on each outcome, and your recommendation. The owner answers once ("if it shows X, publish; otherwise stop"), and that answer, written on the card, is the authorization for the outcome it names. Do not come back between the check and the action.
+
+## The weight follows the risk
+
+A piece of work costs the owner's time in proportion to what it can break, not to how careful it looks.
+
+- **Light work goes on one card, to one agent, in one round.** Light is work that only reads or measures, or that changes only documents, and that can be undone. No "Decide the structure" card before it, no method written and rehearsed before the reading, no critique and no separate validation. The agent does it, says what it found and what it did not check, and completes the card.
+- **The full cycle is for what can break something:** product code, `infra/`, anything that writes outside the repository, and anything that cannot be undone.
+- **Documents of one delivery travel together:** one card and one PR for all of them, reviewed once. A line in a document is never a delivery of its own.
+- **A delivery document holds results and decisions.** The commands live in a script file beside it. Nobody writes down a method longer than the work it describes.
 
 ## Environments
 
