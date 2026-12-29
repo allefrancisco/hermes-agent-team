@@ -123,6 +123,16 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
+    def test_install_run_from_an_agents_session_still_targets_the_owner_hermes(self):
+        """The guardian runs install from a session of his own: the routine belongs to the default profile."""
+        guardian = next(a for a in self.team if a.get("delegation"))
+        env = dict(self.box.env, HERMES_HOME=str(self.box.home / "profiles" / guardian["name"]))
+        result = subprocess.run([sys.executable, str(self.box.clone / "tools" / "install.py")], env=env,
+                                text=True, capture_output=True, encoding="utf-8", errors="replace")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([(job["profile"], job["name"]) for job in self.box.state()["cron"]],
+                         [("default", "Sync merges with the board")])
+
     def test_install_keeps_the_owners_hermes_out_of_the_agents(self):
         def skill(folder, name):
             (folder / "skills" / "any" / name).mkdir(parents=True)

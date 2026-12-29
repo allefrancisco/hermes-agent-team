@@ -202,9 +202,11 @@ def install_routine():
         "import subprocess\n"
         "import sys\n"
         f'sys.exit(subprocess.call([sys.executable, r"{target}"]))\n', encoding="utf-8")
-    if ROUTINE in hermes("cron", "list").stdout:
+    # The guardian runs install from a session of his own: name the owner's Hermes (the default
+    # profile), or a command without it lands in the agent's profile instead.
+    if ROUTINE in hermes("-p", "default", "cron", "list").stdout:
         print("routine: already exists")
-    elif step("routine: create", hermes("cron", "create", "every 2m", "--name", ROUTINE,
+    elif step("routine: create", hermes("-p", "default", "cron", "create", "every 2m", "--name", ROUTINE,
                                         "--script", BRIDGE, "--no-agent", "--deliver", "local")):
         print("routine: created")
 
@@ -220,7 +222,8 @@ def main():
     for agent in team():
         install_agent(agent, default)
     # The orchestrator builds the map: the board does not decompose a card by itself.
-    step("board: automatic decomposition", hermes("config", "set", "kanban.auto_decompose", "false"))
+    step("board: automatic decomposition",
+         hermes("-p", "default", "config", "set", "kanban.auto_decompose", "false"))
     install_routine()
     if failures:
         print("\nfailed:")

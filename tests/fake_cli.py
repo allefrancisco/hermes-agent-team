@@ -36,6 +36,10 @@ def unknown(program, args):
 def hermes(args, state):
     home = Path(state["home"])
     profile = "default"
+    # An agent's own session runs with HERMES_HOME on its profile folder: that is the active one.
+    active = os.environ.get("HERMES_HOME", "")
+    if os.path.join("profiles", "") in active:
+        profile = Path(active).name
     if args[:1] == ["-p"]:
         profile, args = args[1], args[2:]
     if args == ["--version"]:
@@ -84,11 +88,17 @@ def hermes(args, state):
         return 0
     if args[:2] == ["cron", "list"]:
         for job in state["cron"]:
-            print(f"    Name:      {job['name']}")
+            if job.get("profile", "default") == profile:
+                print(f"    Name:      {job['name']}")
         return 0
     if args[:2] == ["cron", "create"]:
+        folder = home if profile == "default" else home / "profiles" / profile
+        script = folder / "scripts" / option(args, "--script")
+        if not script.is_file():  # the real hermes refuses a job whose script is not there
+            print(f"Failed to create job: Script file not found: {script}", file=sys.stderr)
+            return 1
         state["cron"].append({"schedule": args[2], "name": option(args, "--name"),
-                              "script": option(args, "--script")})
+                              "script": option(args, "--script"), "profile": profile})
         save(state)
         return 0
     if args[:4] == ["kanban", "boards", "list", "--json"]:
