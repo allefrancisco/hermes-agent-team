@@ -135,7 +135,7 @@ After a change, run `python tools/doctor.py`. Install with `python tools/install
 
 - **Checks.** `secrets` (Gitleaks) runs on every push and every PR. On the PR to `main`, `portability` runs `doctor` and the tests on Linux, Windows and macOS. Linux and Windows must pass; macOS runs but does not hold the merge, because GitHub often has no macOS machine for it.
 - **Proof in the PR.** The description of the PR to `main` says which commands ran, what they returned, and what is still not proven.
-- **Install from `main` only.** Keep your clone on `main` when you run `python tools/install.py`. A clone on `dev` or on a branch installs work nobody approved yet.
+- **Install from `main` only, and keep the clone there.** The agents read `rules.md` and run `tools/` straight from your clone, so `install.py` refuses a clone on another branch, and the clone goes back to `main` right after a push to `dev`. A clone left on `dev` hands the agents work nobody approved yet.
 - **Who changes this folder.** A session in this folder, the guardian, under the contract in [`AGENTS.md`](AGENTS.md).
 
 ## For maintainers
