@@ -28,6 +28,8 @@ AZURE_DESCRIPTION_LIMIT = 3800  # Azure DevOps refuses a pull request descriptio
 AZURE_TAG = "agent-team"
 # The state names that mean finished, across the Azure DevOps process templates.
 AZURE_FINISHED_STATES = ("Done", "Closed", "Removed")
+# The state names that mean somebody is working on it, across the same templates.
+AZURE_STARTED_STATES = ("Doing", "Active", "In Progress", "Committed")
 AZURE_FINISHED = ", ".join(f"'{state}'" for state in AZURE_FINISHED_STATES)
 OPEN, MERGED, CLOSED = "OPEN", "MERGED", "CLOSED"
 
@@ -215,15 +217,25 @@ def pr_comment(url, body):
 
 # ----------------------------------------------------------------------- issues
 
-def issue_create(where, title, body, kind):
-    """Create the task and return its number. `kind` is the work item type, used on Azure DevOps only."""
+def issue_create(where, title, body, kind, parent=None, kind_asked=False):
+    """Create the task and return its number.
+
+    `kind` is the work item type on Azure DevOps (Epic, Issue, Task...), and `parent` the task
+    this one derives from. GitHub has neither: a type that was asked for and the parent are
+    written as the first lines of the text.
+    """
     if where["host"] == GITHUB:
+        head = ([f"Type: {kind}"] if kind_asked else []) + ([f"Parent: #{parent}"] if parent else [])
+        body = "\n".join(head + ["", body]) if head else body
         link = with_file(body, lambda name: call("gh", "issue", "create", "--repo", where["slug"],
                                                  "--title", title, "--body-file", name)).splitlines()[-1]
         return link.rstrip("/").split("/")[-1], link
     data = json.loads(az(where, "boards", "work-item", "create", "--project", where["project"],
                          "--type", kind, "--title", title, "--description", one_line(body),
                          "--fields", f"System.Tags={AZURE_TAG}"))
+    if parent:
+        az(where, "boards", "work-item", "relation", "add", "--id", str(data["id"]),
+           "--relation-type", "parent", "--target-id", str(parent))
     return str(data["id"]), f"{where['org']}/{quote(where['project'])}/_workitems/edit/{data['id']}"
 
 
@@ -235,17 +247,90 @@ def issue_comment(where, number, body):
         az(where, "boards", "work-item", "update", "--id", str(number), "--discussion", one_line(body))
 
 
+def issue_edit(where, number, title=None, body=None):
+    """Change the title, the text, or both."""
+    if where["host"] == GITHUB:
+        change = ["--title", title] if title else []
+        if body is None:
+            call("gh", "issue", "edit", str(number), "--repo", where["slug"], *change)
+        else:
+            with_file(body, lambda name: call("gh", "issue", "edit", str(number), "--repo", where["slug"],
+                                              *change, "--body-file", name))
+        return
+    change = (["--title", title] if title else []) + (["--description", one_line(body)] if body is not None else [])
+    az(where, "boards", "work-item", "update", "--id", str(number), *change)
+
+
+def issue_move(where, number, state):
+    """Move the task to a state of its board. GitHub has two: open and closed."""
+    if where["host"] == GITHUB:
+        verb = {"open": "reopen", "closed": "close"}.get(state.lower())
+        if not verb:
+            raise HostError("an issue on GitHub is 'open' or 'closed': it has no other state")
+        call("gh", "issue", verb, str(number), "--repo", where["slug"])
+        return
+    az(where, "boards", "work-item", "update", "--id", str(number), "--state", state)
+
+
+def issue_start(where, number):
+    """Show on the board that work on the task began. Returns the state it took, or None on GitHub, which has none."""
+    if where["host"] == GITHUB:
+        return None
+    for state in AZURE_STARTED_STATES:
+        try:
+            az(where, "boards", "work-item", "update", "--id", str(number), "--state", state)
+            return state
+        except HostError:
+            continue
+    raise HostError(f"work item #{number} accepts none of: {', '.join(AZURE_STARTED_STATES)}")
+
+
+def issue_close(where, number):
+    """Close one task by hand: for the one the owner's merge left open."""
+    if where["host"] == GITHUB:
+        call("gh", "issue", "close", str(number), "--repo", where["slug"])
+        return
+    for state in AZURE_FINISHED_STATES[:2]:  # 'Done' (Basic, Scrum) or 'Closed' (Agile, CMMI)
+        try:
+            az(where, "boards", "work-item", "update", "--id", str(number), "--state", state)
+            return
+        except HostError:
+            continue
+    raise HostError(f"work item #{number} accepts neither 'Done' nor 'Closed'")
+
+
+def issue_delete(where, number):
+    """Delete a task created by mistake.
+
+    On Azure DevOps only a work item the team created (its tag says so), and it goes to the
+    recycle bin, from where a person can restore it. On GitHub the deletion is final.
+    """
+    if where["host"] == GITHUB:
+        call("gh", "issue", "delete", str(number), "--repo", where["slug"], "--yes")
+        return
+    fields = json.loads(az(where, "boards", "work-item", "show", "--id", str(number))).get("fields", {})
+    tags = [tag.strip() for tag in fields.get("System.Tags", "").split(";")]
+    if AZURE_TAG not in tags:
+        raise HostError(f"work item #{number} was not created by the team (no '{AZURE_TAG}' tag): it is not deleted")
+    az(where, "boards", "work-item", "delete", "--id", str(number), "--yes")
+
+
 def issue_view(where, number):
     if where["host"] == GITHUB:
         data = json.loads(call("gh", "issue", "view", str(number), "--repo", where["slug"],
                                "--json", "number,title,state,body,comments"))
-        return {"number": data["number"], "title": data["title"], "state": data["state"], "body": data["body"],
+        kind = re.search(r"^Type: (.+)$", data["body"] or "", re.M)
+        parent = re.search(r"^Parent: #(\d+)$", data["body"] or "", re.M)
+        return {"number": data["number"], "title": data["title"], "state": data["state"],
+                "type": kind.group(1) if kind else "", "parent": int(parent.group(1)) if parent else None,
+                "body": data["body"],
                 "comments": [c.get("body", "") for c in data.get("comments", [])]}
     fields = json.loads(az(where, "boards", "work-item", "show", "--id", str(number))).get("fields", {})
     listed = json.loads(az(where, "devops", "invoke", "--area", "wit", "--resource", "comments",
                            "--route-parameters", f"project={where['project']}", f"workItemId={number}",
                            "--http-method", "GET", "--api-version", "7.1-preview"))
     return {"number": int(number), "title": fields.get("System.Title", ""), "state": fields.get("System.State", ""),
+            "type": fields.get("System.WorkItemType", ""), "parent": fields.get("System.Parent"),
             "body": fields.get("System.Description", ""),
             "comments": [c.get("text", "") for c in reversed(listed.get("comments", []))]}
 

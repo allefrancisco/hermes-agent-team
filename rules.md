@@ -66,10 +66,11 @@ The owner works on more than one machine, and the board does not travel. The iss
 
 - Every implementation card names its issue (`Issue: #N`).
 - **Every state change of a card becomes a comment on the issue,** written by the agent that caused it and starting with that agent's name: started, blocked (with the reason), requested review (with the PR link), sent back (with the request), merged into `dev`.
+- **`bernstein` keeps the state of the issue:** he opens it, moves it when the work on it starts (`repo.py issue-start`) and closes the one the merge left open (`repo.py issue-close`). Every other agent only comments.
 - The issue closes when the delivery reaches `main`: the PR from `dev` to `main` names every issue in the delivery, and the host closes them with the merge.
 - On another machine, open work is rebuilt from the open issues, their comments and the PRs.
 - **The repository host and the task system are the ones the project declares.** The team has tools for GitHub and for Azure DevOps. On Azure DevOps the issue is a work item, and its number is written the same way (`#N`). A project on any other host or task system is an `Operating model gap:`. Do not reach it with another tool.
-- **Issues, their comments and pull requests go through the one command your persona gives** (`repo.py`). It works the same on every host and refuses to run when the project's section and the folder disagree. Do not call the host's own program for these.
+- **Issues, their comments and pull requests go through the one command your persona gives** (`repo.py`). It creates an issue, an epic and an issue derived from it, and it edits, comments, moves, closes and deletes: run it with `--help` before saying a step is missing. It works the same on every host and refuses to run when the project's section and the folder disagree. Do not call the host's own program for these.
 - **`dev` and `main` in these rules are the team branch and the owner branch the project declares.** They carry other names in a project that already had its own.
 
 ## Authority
