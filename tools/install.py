@@ -36,12 +36,13 @@ Exit 0: everything applied. Exit 1: a step failed, listed on screen.
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
 from pathlib import Path
 
-from common import ROOT, copied_memory, copied_skills, hermes, model_for, profile_dir, read_models, skills, team
+from common import ROOT, copied_memory, copied_skills, hermes, model_for, profile_dir, read_models, run, skills, team
 
 ROUTINE = "Sync merges with the board"
 BRIDGE = "sync_merges.py"
@@ -75,6 +76,20 @@ def step(label, result):
     if result.returncode != 0:
         failures.append(f"{label}: {(result.stderr or result.stdout).strip()[:200]}")
     return result.returncode == 0
+
+
+def off_main():
+    """The branch this clone is on when it is a git checkout outside main, else None.
+
+    The agents read rules.md and run tools/ straight from this folder, so what it holds
+    must be what was approved. A copy with no git of its own (a download, a test) is not checked.
+    """
+    top = run("git", "-C", str(ROOT), "rev-parse", "--show-toplevel")
+    if top.returncode != 0 or not os.path.samefile(top.stdout.strip(), ROOT):
+        return None
+    head = run("git", "-C", str(ROOT), "symbolic-ref", "--short", "-q", "HEAD")
+    branch = head.stdout.strip() or "a commit with no branch"
+    return None if branch == "main" else branch
 
 
 def isolate(name, folder, default):
@@ -338,6 +353,11 @@ def main():
         sys.exit(1)
     if hermes("--version").returncode != 0:
         print("the hermes command was not found: install Hermes first", file=sys.stderr)
+        sys.exit(1)
+    branch = off_main()
+    if branch:
+        print(f"this clone is on {branch}; nothing was installed. The agents read rules.md and run tools/ "
+              "from this folder: install from main (git checkout main, then git pull --ff-only)", file=sys.stderr)
         sys.exit(1)
     default = profile_dir("default")
     models, problems = read_models()

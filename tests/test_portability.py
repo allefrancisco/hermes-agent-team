@@ -121,6 +121,18 @@ class PortabilityTest(unittest.TestCase):
         (self.box.clone / ".local").mkdir(exist_ok=True)
         (self.box.clone / ".local" / "models.json").write_text(json.dumps(data), encoding="utf-8")
 
+    def test_install_refuses_a_clone_that_is_not_on_main(self):
+        def git(*args):
+            return subprocess.run(["git", "-C", str(self.box.clone), *args], text=True, capture_output=True)
+        self.assertEqual(git("init").returncode, 0)
+        git("symbolic-ref", "HEAD", "refs/heads/dev")
+        result = self.box.tool("install.py")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("this clone is on dev; nothing was installed", result.stderr)
+        self.assertEqual(self.box.state()["config"], {}, "a clone outside main changes no agent")
+        git("symbolic-ref", "HEAD", "refs/heads/main")
+        self.assertEqual(self.box.tool("install.py").returncode, 0)
+
     def test_install_sets_each_agent_from_the_models_file_of_this_machine(self):
         example = json.loads((REPO / "templates" / "models.example.json").read_text(encoding="utf-8"))
         example["levels"] = {"deep": {"provider": "p-deep", "model": "m-deep", "reasoning_effort": "high"},

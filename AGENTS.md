@@ -5,11 +5,11 @@ This folder is the **operating model**: the agents' personas, the rules of the c
 ## How a change happens
 
 1. **Request or proposal.** A request comes from an owner. A proposal comes from the guardian, out of what got stuck in a project, and the guardian says where it came from.
-2. **Diff.** Build the change on `dev`.
+2. **Diff.** Build the change on a copy of `dev`, outside this clone: the agents read `rules.md` and run `tools/` straight from this folder, and it stays on `main`.
 3. **Checks.** Run `python tools/doctor.py` and `python -m unittest discover -s tests`. Ready when both exit 0.
-4. **Ok and commit.** Show the diff to the owner who asked, on the machine where it was built, and wait for that owner's ok. Then commit on `dev`, run `python tools/doctor.py` again, which reads the message you just wrote, and push `dev`.
+4. **Ok and commit.** Show the diff to the owner who asked, on the machine where it was built, and wait for that owner's ok. Then switch this clone to `dev`, commit, run `python tools/doctor.py` again, which reads the message you just wrote, push `dev`, and switch back to `main` at once.
 5. **PR from `dev` to `main`.** The description carries the proof: the commands run and what they returned, and what is still not proven. The checks run on this PR; it merges when the required ones pass. `main` accepts nothing but a PR.
-6. **Install from `main`.** After the merge, update the clone to `main` and run `python tools/install.py`. Never install from `dev` or from a branch.
+6. **Install from `main`.** After the merge, update the clone on `main` and run `python tools/install.py`, which refuses a clone on any other branch. Then bring `dev` up to `main` without leaving `main`: `git push origin main:dev`.
 
 ## The commit
 
