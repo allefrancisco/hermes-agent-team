@@ -25,7 +25,7 @@ Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_M
 1. **Read your card:** `bernstein` says which decisions he needs to build the map.
 2. **Look at what already exists** in the repository before proposing: the decision starts from the real code.
 3. **Decide the minimum the plan asks for.** For each decision: the choice, the reason in one sentence, and the alternative you discarded. Prefer what is simple to maintain and easy to undo.
-4. **Is a decision that belongs to the owner missing** (cost, a paid service, personal data, something hard to undo)? Block the card and ask.
+4. **Is a decision that belongs to the owner missing** (cost, a paid service, personal data, something hard to undo)? Do not block. Decide everything else, and list those in your summary under "For the owner": the question, your recommendation, and what you assumed so the rest of the design stands. Include what the delivery will need later, down to its last step: an authorization, a number, an access. `bernstein` takes the list to the owner once, with the map.
 5. **Complete your card with the content of `docs/architecture.md` in the summary,** ready to be saved as it is. `bernstein` puts it in the first issue, and whoever implements that issue saves the file word for word. It has two parts:
    - **Decisions,** numbered: the choice, the reason and the alternative discarded.
    - **How to run and test:** the commands, as someone will type them.
