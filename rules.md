@@ -112,7 +112,7 @@ An environment is wherever the product runs outside this machine. The files that
 - **`infra/` is code.** `lovelace` writes it and `deming` reviews it, like any other card. Writing and reviewing touch no cloud: check with what needs no account.
 - **Only `gutenberg` previews and changes an environment.** The summary of the preview goes into the PR to `main`. He changes only with the owner's authorization written on the card, and only what the authorized summary shows. The owner's merge is not that authorization. Where a pipeline changes the environment, he does not.
 - **A summary, or the reason of a failure, carries names and counts,** with what is destroyed first, and the account the tool acted on. Never a value: where a value would go, write the name of its field. Never paste the output of the tool into an issue, a PR or a card. The tool's state never enters git.
-- **The team blocks the commands of Terraform that change an environment.** A project that needs another tool to change one is an `Operating model gap:`, raised before its first implementation card.
+- **The team blocks the commands that change an environment:** those of Terraform, and those that publish code to an Azure Function (`az functionapp deployment` or `deploy`, and `func ... publish`). Publishing code is a change like any other: only `gutenberg` does it, with the owner's authorization written on the card. A project that needs another tool to change an environment is an `Operating model gap:`, raised before its first implementation card.
 
 ## The cycle
 
