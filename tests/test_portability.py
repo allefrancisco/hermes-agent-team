@@ -80,6 +80,7 @@ class PortabilityTest(unittest.TestCase):
         for _ in range(2):
             result = self.box.tool("install.py")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("no .local/models.json", result.stdout, "without the file the run says so")
         state = self.box.state()
         for agent in self.team:
             folder = self.box.home / "profiles" / agent["name"]
@@ -93,8 +94,8 @@ class PortabilityTest(unittest.TestCase):
             self.assertIn("description:", meta)
             self.assertTrue((folder / "assets" / "avatar.png").is_file())
             config = state["config"][agent["name"]]
-            self.assertEqual(config["model.default"], agent["model"])
-            self.assertEqual(config["model.provider"], agent["provider"])
+            for key in ("model.default", "model.provider", "agent.reasoning_effort"):
+                self.assertNotIn(key, config, f"{agent['name']}: without .local/models.json the model is not touched")
             self.assertIn("gh pr merge", config["approvals.deny"])
             self.assertIn("az repos pr update", config["approvals.deny"])
             self.assertIn("terraform* destroy*", config["approvals.deny"])
@@ -108,24 +109,83 @@ class PortabilityTest(unittest.TestCase):
                          "only the agents that write a project's AGENTS.md do it without asking")
         self.assertEqual([a["name"] for a in self.team if a.get("changes_cloud")], ["gutenberg"],
                          "only the delivery agent changes an environment")
-        guardian = next(a for a in self.team if a.get("delegation"))
-        config = state["config"][guardian["name"]]
-        self.assertEqual(state["plugins"][guardian["name"]], ["advanced-delegation"],
-                         "the plugin the routes need is installed once, in the guardian alone")
-        self.assertEqual(sorted(state["plugins"]), [guardian["name"]], "only the guardian delegates")
-        self.assertEqual(config["delegation.backend"], "model_map")
-        routes = {route["name"]: route for route in json.loads(
-            config["delegation.backends.model_map.options"])}
-        self.assertEqual(sorted(routes), ["deep", "simple"])
-        self.assertEqual(routes["simple"]["model"], "muse-ember-1.1")
-        self.assertEqual(routes["deep"]["model"], guardian["model"])
-        self.assertEqual(config["delegation.backends.model_map.default"], guardian["delegation"]["default"])
+        self.assertEqual(state.get("plugins", {}), {}, "without routes on this machine no plugin is installed")
         self.assertEqual(state["config"]["default"]["kanban.auto_decompose"], "false")
         self.assertEqual(len(state["cron"]), 1, "the routine must exist only once")
 
+    def models(self, data):
+        (self.box.clone / ".local").mkdir(exist_ok=True)
+        (self.box.clone / ".local" / "models.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def test_install_sets_each_agent_from_the_models_file_of_this_machine(self):
+        example = json.loads((REPO / "templates" / "models.example.json").read_text(encoding="utf-8"))
+        example["levels"] = {"deep": {"provider": "p-deep", "model": "m-deep", "reasoning_effort": "high"},
+                             "standard": {"provider": "p-std", "model": "m-std"}}
+        example["agents"] = {"socrates": {"model": "m-own"}}
+        example["delegation"]["options"] = [
+            {"name": "simple", "description": "small", "provider": "p-route", "model": "m-cheap"},
+            {"name": "deep", "description": "judgement", "provider": "p-route", "model": "m-deep"}]
+        self.models(example)
+        result = self.box.tool("install.py")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        state = self.box.state()
+        for agent in self.team:
+            config = state["config"][agent["name"]]
+            level = example["levels"][agent["level"]]
+            expected = "m-own" if agent["name"] == "socrates" else level["model"]
+            self.assertEqual(config["model.default"], expected, agent["name"])
+            self.assertEqual(config["model.provider"], level["provider"], agent["name"])
+            if level.get("reasoning_effort"):
+                self.assertEqual(config["agent.reasoning_effort"], level["reasoning_effort"], agent["name"])
+            else:
+                self.assertNotIn("agent.reasoning_effort", config, agent["name"])
+        guardian = next(a for a in self.team if a.get("delegates"))
+        config = state["config"][guardian["name"]]
+        self.assertEqual(state["plugins"], {guardian["name"]: ["advanced-delegation"]},
+                         "the plugin the routes need is installed once, in the guardian alone")
+        self.assertEqual(config["delegation.backend"], "model_map")
+        routes = {route["name"]: route for route in json.loads(config["delegation.backends.model_map.options"])}
+        self.assertEqual(sorted(routes), ["deep", "simple"])
+        self.assertEqual(routes, {o["name"]: o for o in example["delegation"]["options"]})
+        self.assertEqual(config["delegation.backends.model_map.default"], example["delegation"]["default"])
+
+    def test_a_models_file_without_routes_installs_no_plugin(self):
+        self.models({"levels": {"deep": {"provider": "p", "model": "m"}, "standard": {"provider": "p", "model": "s"}}})
+        self.assertEqual(self.box.tool("install.py").returncode, 0)
+        self.assertEqual(self.box.state().get("plugins", {}), {})
+
+    def test_a_broken_models_file_installs_nothing_and_doctor_reports_it(self):
+        self.models({"levels": {"deep": {"provider": "p"}}, "agents": {"nobody": {"model": "x"}}})
+        result = self.box.tool("install.py")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("nothing was installed", result.stderr)
+        self.assertEqual(self.box.state()["config"], {}, "a broken file changes no agent")
+        report = self.box.tool("doctor.py").stdout
+        for finding in ("level 'deep' needs 'provider' and 'model'", "level 'standard' needs",
+                        "'agents' names 'nobody'"):
+            self.assertIn(finding, report)
+
+    def test_the_example_copied_unfilled_is_refused_by_install_and_doctor(self):
+        self.models(json.loads((REPO / "templates" / "models.example.json").read_text(encoding="utf-8")))
+        result = self.box.tool("install.py")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("nothing was installed", result.stderr)
+        self.assertIn("'levels.deep.model' is still the example's mark: fill it in", result.stderr)
+        self.assertIn("'delegation.options[0].provider'", result.stderr)
+        self.assertEqual(self.box.state()["config"], {}, "an unfilled file changes no agent")
+        self.assertIn("fill it in", self.box.tool("doctor.py").stdout)
+
+    def test_the_team_file_names_levels_and_no_model(self):
+        for agent in self.team:
+            self.assertIn(agent["level"], ("deep", "standard"), agent["name"])
+            for key in ("model", "provider", "delegation"):
+                self.assertNotIn(key, agent, f"{agent['name']}: '{key}' belongs in .local/models.json")
+        self.assertEqual([a["name"] for a in self.team if a["level"] == "standard"],
+                         ["lovelace", "eames", "gutenberg"])
+
     def test_install_run_from_an_agents_session_still_targets_the_owner_hermes(self):
         """The guardian runs install from a session of his own: the routine belongs to the default profile."""
-        guardian = next(a for a in self.team if a.get("delegation"))
+        guardian = next(a for a in self.team if a.get("delegates"))
         env = dict(self.box.env, HERMES_HOME=str(self.box.home / "profiles" / guardian["name"]))
         result = subprocess.run([sys.executable, str(self.box.clone / "tools" / "install.py")], env=env,
                                 text=True, capture_output=True, encoding="utf-8", errors="replace")
@@ -339,12 +399,13 @@ class PortabilityTest(unittest.TestCase):
             if agent["name"] != "hammurabi":
                 self.assertIn("/tools/project.py\" check", persona, agent["name"])
 
-    def test_the_guardian_persona_names_the_routes_it_delegates_on(self):
-        guardian = next(a for a in self.team if a.get("delegation"))
+    def test_the_guardian_persona_names_the_routes_and_no_model(self):
+        guardian = next(a for a in self.team if a.get("delegates"))
         persona = (REPO / "agents" / guardian["name"] / "persona.md").read_text(encoding="utf-8")
-        for route in guardian["delegation"]["options"]:
+        example = json.loads((REPO / "templates" / "models.example.json").read_text(encoding="utf-8"))
+        for route in example["delegation"]["options"]:
             self.assertIn(f"`{route['name']}`", persona, f"the persona does not name the route {route['name']}")
-            self.assertIn(route["model"], persona, f"the persona does not name the model of {route['name']}")
+            self.assertNotIn(route["model"], persona, "the model of a route is personal: it stays out of the persona")
 
     def test_the_owner_note_reaches_every_agent_and_stays_out_of_git(self):
         self.assertEqual(self.box.tool("install.py").returncode, 0)

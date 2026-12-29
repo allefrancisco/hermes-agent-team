@@ -6,11 +6,14 @@ Usage:
   python tools/install.py --help     show this text
 
 For each agent in agents/team.json: creates the agent if it does not exist and
-writes its persona, display name, description, model, provider, icon, command
-blocks, automatic context compression and the protection of instruction files.
-The agent that declares delegation routes (the guardian) gets the official
-advanced-delegation plugin and its routes, the named model each subagent runs
-on. It also
+writes its persona, display name, description, icon, command blocks, automatic
+context compression and the protection of instruction files.
+The model is personal: team.json gives each agent a level (deep or standard),
+and .local/models.json, outside git and one per machine, gives each level its
+provider, model and reasoning effort. Without that file the models are left as
+they are, and the run says so. When the file declares delegation routes, the
+agent marked "delegates" (the guardian) gets the official advanced-delegation
+plugin and those routes, the named model each subagent runs on. It also
 keeps the owner's own Hermes out of the agent: it removes the skills and the
 memory copied from the owner's profile and turns the shared memory off. Then turns off the board's automatic
 decomposition and creates the routine that completes the delivery card when
@@ -27,7 +30,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from common import ROOT, copied_memory, copied_skills, hermes, profile_dir, team
+from common import ROOT, copied_memory, copied_skills, hermes, model_for, profile_dir, read_models, team
 
 ROUTINE = "Sync merges with the board"
 BRIDGE = "sync_merges.py"
@@ -129,7 +132,7 @@ def install_delegation(name, delegation):
         if step(f"{name}: delegation plugin", hermes("-p", name, "plugins", "install", DELEGATION_PLUGIN,
                                                      "--enable", "--yes-deps")):
             print(f"{name}: plugin {DELEGATION_PLUGIN} installed")
-    backend = delegation["backend"]
+    backend = "model_map"
     step(f"{name}: delegation backend", hermes("-p", name, "config", "set", "delegation.backend", backend))
     step(f"{name}: delegation routes", hermes(
         "-p", name, "config", "set", f"delegation.backends.{backend}.options",
@@ -138,7 +141,17 @@ def install_delegation(name, delegation):
         "-p", name, "config", "set", f"delegation.backends.{backend}.default", delegation["default"]))
 
 
-def install_agent(agent, default):
+def install_model(name, choice):
+    """The agent's provider, model and effort, from .local/models.json."""
+    step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", choice["model"]))
+    # Provider selection is per profile: without it a new session stops before its first turn.
+    step(f"{name}: provider", hermes("-p", name, "config", "set", "model.provider", choice["provider"]))
+    if choice.get("reasoning_effort"):
+        step(f"{name}: effort", hermes("-p", name, "config", "set", "agent.reasoning_effort",
+                                       choice["reasoning_effort"]))
+
+
+def install_agent(agent, default, models):
     name = agent["name"]
     source = ROOT / "agents" / name
     folder = profile_dir(name)
@@ -160,9 +173,8 @@ def install_agent(agent, default):
         soul.unlink()
     soul.write_text(render((source / "persona.md").read_text(encoding="utf-8")) + owner_note(), encoding="utf-8")
 
-    step(f"{name}: model", hermes("-p", name, "config", "set", "model.default", agent["model"]))
-    # Provider selection is per profile: without it a new session stops before its first turn.
-    step(f"{name}: provider", hermes("-p", name, "config", "set", "model.provider", agent["provider"]))
+    if models:
+        install_model(name, model_for(agent, models))
     step(f"{name}: command blocks", hermes("-p", name, "config", "set", "approvals.deny", json.dumps(
         DENY + ([] if agent.get("changes_cloud") else DENY_CHANGE))))
     # A new agent is born with compression off: a long card would hit the context limit and stop.
@@ -175,8 +187,8 @@ def install_agent(agent, default):
         "false" if agent.get("writes_instruction_files") else "true"))
     step(f"{name}: description", hermes("profile", "describe", name, "--text", agent["description"]))
     step(f"{name}: board tools", hermes("-p", name, "tools", "enable", "kanban"))
-    if agent.get("delegation"):
-        install_delegation(name, agent["delegation"])
+    if agent.get("delegates") and models and models.get("delegation"):
+        install_delegation(name, models["delegation"])
     set_display_name(folder, agent["display"])
 
     avatar = source / "avatar.png"
@@ -186,7 +198,9 @@ def install_agent(agent, default):
         for old in assets.glob("avatar.*"):
             old.unlink()
         shutil.copyfile(avatar, assets / "avatar.png")
-    print(f"{name}: {agent['display']} | {agent['model']} on {agent['provider']}")
+    shown = model_for(agent, models) if models else None
+    print(f"{name}: {agent['display']} | {agent['level']}"
+          + (f" | {shown['model']} on {shown['provider']}" if shown else ""))
 
 
 def install_routine():
@@ -219,8 +233,18 @@ def main():
         print("the hermes command was not found: install Hermes first", file=sys.stderr)
         sys.exit(1)
     default = profile_dir("default")
+    models, problems = read_models()
+    if problems:
+        # A broken file must not leave some agents on one model and the rest on another.
+        print(".local/models.json has problems; nothing was installed:", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        sys.exit(1)
+    if models is None:
+        print("no .local/models.json: the agents' models are left as they are. "
+              "Copy templates/models.example.json to .local/models.json to set them.")
     for agent in team():
-        install_agent(agent, default)
+        install_agent(agent, default, models)
     # The orchestrator builds the map: the board does not decompose a card by itself.
     step("board: automatic decomposition",
          hermes("-p", "default", "config", "set", "kanban.auto_decompose", "false"))

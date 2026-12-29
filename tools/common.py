@@ -25,6 +25,76 @@ def team():
     return json.loads((ROOT / "agents" / "team.json").read_text(encoding="utf-8"))
 
 
+# Which model each level runs on is personal: it lives in .local/models.json, outside git,
+# one per machine. templates/models.example.json shows the format.
+MODELS = ROOT / ".local" / "models.json"
+LEVELS = ("deep", "standard")
+MODEL_KEYS = ("provider", "model", "reasoning_effort")
+
+
+def model_findings(data, names):
+    """What is wrong with a models file, as a list of findings; empty when it is right."""
+    if not isinstance(data, dict):
+        return ["it is not a JSON object"]
+    found = []
+    levels = data.get("levels")
+    if not isinstance(levels, dict):
+        return ["'levels' is missing"]
+    for level in LEVELS:
+        choice = levels.get(level)
+        if not isinstance(choice, dict) or not choice.get("provider") or not choice.get("model"):
+            found.append(f"level '{level}' needs 'provider' and 'model'")
+    for level in sorted(set(levels) - set(LEVELS)):
+        found.append(f"unknown level '{level}'")
+    for name, choice in (data.get("agents") or {}).items():
+        if name not in names:
+            found.append(f"'agents' names '{name}', who is not in the team")
+        elif not isinstance(choice, dict) or not choice or set(choice) - set(MODEL_KEYS):
+            found.append(f"'agents.{name}' may set only {', '.join(MODEL_KEYS)}")
+    delegation = data.get("delegation")
+    if delegation:
+        options = [o for o in delegation.get("options") or [] if isinstance(o, dict)]
+        if not options:
+            found.append("'delegation' has no options")
+        for option in options:
+            for key in ("name", "description", "provider", "model"):
+                if not option.get(key):
+                    found.append(f"a delegation option has no '{key}'")
+        if delegation.get("default") not in [o.get("name") for o in options]:
+            found.append("the delegation default is not one of its options")
+    return found
+
+
+def placeholders(data, where=""):
+    """Every value still left as the example's '<...>' mark, by where it is in the file."""
+    if isinstance(data, dict):
+        return [found for key, value in data.items() for found in placeholders(value, f"{where}.{key}".lstrip("."))]
+    if isinstance(data, list):
+        return [found for i, value in enumerate(data) for found in placeholders(value, f"{where}[{i}]")]
+    return [where] if isinstance(data, str) and data.startswith("<") else []
+
+
+def read_models(path=MODELS):
+    """The models file and its findings: (None, []) when there is none on this machine."""
+    if not path.is_file():
+        return None, []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        return None, [f"it is not valid JSON: {error}"]
+    found = model_findings(data, [agent["name"] for agent in team()])
+    found += [f"'{where}' is still the example's mark: fill it in with your own value"
+              for where in placeholders(data)]
+    return (None if found else data), found
+
+
+def model_for(agent, models):
+    """Provider, model and effort for one agent: its level, then what the file sets for it alone."""
+    choice = dict(models["levels"][agent["level"]])
+    choice.update((models.get("agents") or {}).get(agent["name"], {}))
+    return choice
+
+
 def run(program, *args, cwd=None):
     """Run a program from the PATH and return the result, without raising."""
     exe = shutil.which(program)

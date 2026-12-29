@@ -47,11 +47,12 @@ Works on Windows, Linux and macOS.
 **Steps:**
 
 1. Clone this repository into a folder that will stay where it is: the agents store its path.
-2. In the folder, run `python tools/install.py`. On macOS and Linux the command is usually `python3`.
-3. In the Hermes app, turn on the **Kanban** plugin for Desktop, if it is not in the menu yet.
-4. Close and reopen the app. The ten agents show up in the list, with name, icon and description.
+2. Choose the models: copy `templates/models.example.json` to `.local/models.json` and set the provider and model of each level (see "Adapt"). Without the file, `install.py` leaves the agents' models as they are, and a new agent has none.
+3. In the folder, run `python tools/install.py`. On macOS and Linux the command is usually `python3`.
+4. In the Hermes app, turn on the **Kanban** plugin for Desktop, if it is not in the menu yet.
+5. Close and reopen the app. The ten agents show up in the list, with name, icon and description.
 
-Running `install.py` again is safe: it reapplies the personas, names, icons, models, command blocks and context compression from this folder. Run it again after a `git pull` or after moving the folder.
+Running `install.py` again is safe: it reapplies the personas, names, icons, models, command blocks and context compression from this folder and from `.local/models.json`. Run it again after a `git pull` or after moving the folder.
 
 ## Day to day
 
@@ -85,14 +86,18 @@ The agents talk to you in the language you write in.
 
 ## Adapt
 
-- **Models, names and descriptions:** [`agents/team.json`](agents/team.json). Every agent names its own `model` and `provider`; the stock ones are `deepseek-v4.1-flash` on `opencode-go`. Replace them with the ones your account offers.
-- **How the guardian delegates:** the `delegation` block of Hammurabi's entry in `agents/team.json`: the named routes it can give a subagent, `simple` (`muse-ember-1.1`) and `deep` (`deepseek-v4.1-flash`). `install.py` installs the official `advanced-delegation` plugin in his profile and sets the routes there.
+- **Models:** each agent in [`agents/team.json`](agents/team.json) has a level. `deep` is for judgement: Jobs, Bernstein, Socrates, Wright, Deming, Turing and Hammurabi. `standard` is for execution: Lovelace, Eames and Gutenberg. Which model each level runs on is yours, in `.local/models.json` (outside git), copied from [`templates/models.example.json`](templates/models.example.json):
+  - `levels`: the `provider`, `model` and, optionally, `reasoning_effort` of `deep` and `standard`. Give `deep` your strongest model.
+  - `agents` (optional): an agent that runs on something other than its level, with only the keys that differ.
+  - `delegation` (optional): the routes Hammurabi can give a subagent, `simple` and `deep`, each with its provider and model. With it, `install.py` installs the official `advanced-delegation` plugin in his profile; without it, his subagents run on his own model. If you do not want routes, delete the `delegation` block.
+  - Replace every value in `<...>` with your own: `install.py` and `doctor` refuse a file that still has one.
+- **Names and descriptions:** [`agents/team.json`](agents/team.json).
 - **How each agent works:** `agents/<name>/persona.md`.
 - **Icons:** `agents/<name>/avatar.png`, a square PNG.
 - **Rules of the cycle:** [`rules.md`](rules.md).
 
 - **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona. Write only how to answer you, never the reason or any personal data.
-- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the model, the provider, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings, and in the guardian the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. How the agents answer you survives an update only in `.local/owner.md`.
+- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings; and, when `.local/models.json` exists, the provider, the model, the reasoning effort and, in the guardian, the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. Your models survive an update only in `.local/models.json`, and how the agents answer you only in `.local/owner.md`.
 
 After a change, run `python tools/doctor.py`. Install with `python tools/install.py` once the change is on `main`, with the clone on `main`.
 
@@ -114,7 +119,7 @@ After a change, run `python tools/doctor.py`. Install with `python tools/install
 - **On Azure DevOps the team does not create the repository.** You create it empty and give its address at the birth of the project.
 - **On Azure DevOps the team marks its work items** with the tag `agent-team`, and lists only those: a project that already exists keeps its own work items apart.
 - **Work item texts on Azure DevOps are plain.** The team writes them as one block of text with line breaks, without formatting.
-- **The guardian's delegation routes need a plugin from the Hermes catalog.** `install.py` installs `advanced-delegation` into Hammurabi's profile, which needs network and Hermes 0.22.5 or newer. Away from the catalog the plugin is missing, the routes do nothing and his subagents run on his own model.
+- **The guardian's delegation routes need a plugin from the Hermes catalog.** When `.local/models.json` has routes, `install.py` installs `advanced-delegation` into Hammurabi's profile, which needs network and Hermes 0.22.5 or newer. Away from the catalog the plugin is missing, the routes do nothing and his subagents run on his own model.
 - **The agents keep your `.env`.** Hermes copies the default agent's `.env` into every agent it creates. The skills, the memory file and the shared memory service are kept out by `install.py`.
 - **Two features use Hermes internal files,** with no official command: the agent's display name and icon. A Hermes update may require a change in `install.py`.
 - **Test status:** see [`AGENTS.md`](AGENTS.md), section "What is proven".

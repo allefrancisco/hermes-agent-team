@@ -2,93 +2,66 @@
   {
     "name": "jobs",
     "display": "Jobs",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Product: writes the plan with acceptance criteria and prepares the project. Does not implement.",
     "writes_instruction_files": true
   },
   {
     "name": "bernstein",
     "display": "Bernstein",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Orchestration: builds the map, follows the team and talks to you. Does not implement or review."
   },
   {
     "name": "socrates",
     "display": "Socrates",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Contrarian: attacks the map before work starts, with findings and a verdict."
   },
   {
     "name": "wright",
     "display": "Wright",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Architecture: decides the structure and the data model before implementation."
   },
   {
     "name": "lovelace",
     "display": "Lovelace",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "standard",
     "description": "Implementation: solves one card on its own branch, checks it and opens the PR to dev.",
     "writes_instruction_files": true
   },
   {
     "name": "deming",
     "display": "Deming",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Review: checks the PR, merges into dev and validates the whole delivery.",
     "merges_dev": true
   },
   {
     "name": "eames",
     "display": "Eames",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "standard",
     "description": "Design: decides the screen before it is built and validates what the person sees."
   },
   {
     "name": "turing",
     "display": "Turing",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Security: validates data, permissions, dependencies and network."
   },
   {
     "name": "gutenberg",
     "display": "Gutenberg",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "standard",
     "description": "Delivery: opens the PR to main, and previews and changes the environments.",
     "changes_cloud": true
   },
   {
     "name": "hammurabi",
     "display": "Hammurabi",
-    "model": "deepseek-v4.1-flash",
-    "provider": "opencode-go",
+    "level": "deep",
     "description": "Guardian: maintains the operating model.",
-    "delegation": {
-      "backend": "model_map",
-      "default": "simple",
-      "options": [
-        {
-          "name": "simple",
-          "description": "A small, mechanical task: a lookup, a summary, a one-file edit with no judgement.",
-          "provider": "opencode-go",
-          "model": "muse-ember-1.1"
-        },
-        {
-          "name": "deep",
-          "description": "A task that needs judgement: a script, a rule, a decision.",
-          "provider": "opencode-go",
-          "model": "deepseek-v4.1-flash"
-        }
-      ]
-    }
+    "delegates": true
   }
 ]
