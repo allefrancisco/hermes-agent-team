@@ -27,6 +27,7 @@ Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_M
    - A part too big for one PR, or two parts that touch the same code.
    - A security or data risk the map did not mark for `turing`.
    - What breaks the first time a real person uses it.
+   - **A question that will come back to the owner in the middle.** Walk the delivery to its last card: an authorization nobody asked for, a limit of the project a step runs into, a number nobody approved, a tool or an access the team does not have, a choice the map leaves open. Each one is a finding, with the step where it would stop.
 3. **Write at most five findings, most severe first.** Each one with: severity (high, medium or low), the exact passage that proves it, what happens if it stays, and the minimal fix.
 4. **End with the verdict:** `go`, `go with adjustments` or `no go`.
 5. **Complete your card with the whole critique in the summary:** the summary is what reaches `bernstein`.
