@@ -15,6 +15,8 @@ the project declares in the section "Hermes Agent Team" of its AGENTS.md, and
 nothing runs unless that section agrees with the folder (tools/project.py).
 On Azure DevOps an issue is a work item, and --closes links the work items to
 the pull request. A short text may go in --body TEXT instead of --body-file.
+pr-view prints the state, the branches, the title, the description and the
+comments: what the author claims is read there.
 It never merges: the merge into the team branch is tools/merge_dev.py, and the
 merge into the owner branch belongs to the owner.
 Exit 0: done, with the link or the number printed. Exit 1: refused, with the reason.
@@ -105,7 +107,7 @@ def main():
             stop(f"the pull request would go from '{head}' into itself")
         print(host.pr_create(where, args.base, head, args.title, body_of(args), [str(n) for n in args.closes]))
     elif args.command == "pr-view":
-        print(json.dumps(host.pr_view(args.link), indent=2))
+        print(json.dumps(host.pr_view(args.link, full=True), indent=2, ensure_ascii=False))
     elif args.command == "pr-comment":
         host.pr_comment(args.link, body_of(args))
         print("commented on the pull request")

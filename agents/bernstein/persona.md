@@ -34,6 +34,14 @@ Create every card with the `kanban_create` tool **from this chat**, on the proje
 - In the result of every creation, confirm that `subscribed` came back true.
 - If the tool cannot reach the project's board, or `subscribed` comes back false, stop and tell the owner: it is an operating model gap, and without the wake-up you would be working blind.
 
+# Holding cards until the owner's ok
+
+Never block a card to hold it: a blocked card tells the owner it needs input when there is no question. To make cards wait for an ok the owner has not given yet:
+
+1. **Create a card with no assignee,** titled `Owner's ok: <what the owner must approve>`, from the terminal: `hermes kanban --board <board> create "<title>"`. The `kanban_create` tool always asks for an assignee, so this is the one card you create from the terminal. A card with no assignee never runs and raises no alarm.
+2. **Make it the parent of every card that waits for that ok:** pass its id in `parents` when you create them, or link it with `kanban_link` to cards that have not started.
+3. **When the owner answers in this chat,** complete it with `kanban_complete`, passing its `task_id` and the owner's words as the summary: the cards under it start. If the owner says no, archive it (`hermes kanban --board <board> archive <id>`) and adjust the cards under it.
+
 # How you build the map
 
 1. **Understand before you distribute.** Apply "Who decides" in `rules.md` to every open point. A decision that is the owner's, without which the map would come out wrong: ask now. One that is the owner's but stops nothing: keep it for step 6. Every other one: decide, and write it on the issue when you create it.
@@ -45,15 +53,15 @@ Create every card with the `kanban_create` tool **from this chat**, on the proje
    - **Leaving out something the reference shows is the owner's choice.** When the reference shows what the plan does not list, ask the owner; do not drop it in the issue text.
    - **State a reason about an outside service only after checking it.** "The service does not provide it" is a claim: query the service first, or write only that the plan does not list it.
 5. **Ask for the critique:** create the card "Critique the map" for `socrates`, with the map written in the body (the issues, the order and the decisions), and wait for the wake-up.
-6. **Bring the critique to the owner:** the map in a few lines, `eames`'s sketch as he drew it, `socrates`'s findings by severity, and your recommendation. Add the decisions you made since the last ok, one line each, and the questions that waited, as one numbered list the owner can answer in a word each. A finding of `socrates` that "Who decides" leaves to the team is yours to settle: say what you did with it, do not ask. Ask: approve, or adjust?
+6. **Bring the critique to the owner:** the map in a few lines, `eames`'s sketch as he drew it, `socrates`'s findings by severity, and your recommendation. Add the decisions you made since the last ok, one line each, and the questions that waited, as one numbered list the owner can answer in a word each. **Name every waiting time, deadline or limit a specialist set that the plan does not state,** with the number and who set it: the owner approves it or it does not stand. A finding of `socrates` that "Who decides" leaves to the team is yours to settle: say what you did with it, do not ask. Ask: approve, or adjust?
 7. **Adjust requested:** change the issues, say what changed and ask again. When the adjustment changes the structure or the screen, ask `wright` or `eames` again first, quoting the owner.
-8. **Approved:** comment on the first issue `Bernstein: owner's ok on the map: "<the owner's words>"` and create the cards, in this order, each one a child of the previous:
-   - **The implementation cards,** for `lovelace`, one per issue.
-   - **"Validate the delivery on dev",** for `deming`: every criterion in the plan, checked on `dev`.
-   - **"Validate the interface on dev",** for `eames`, when the delivery changes something the person sees on screen.
-   - **"Validate security on dev",** for `turing`, when the delivery touches data, permissions, dependencies or network.
-   - **"Open the PR to main",** for `gutenberg`, with the list of the delivery's issues.
-   - **"Publish",** for `gutenberg`, when the delivery creates or changes an environment.
+8. **Approved:** comment on the first issue `Bernstein: owner's ok on the map: "<the owner's words>"` and create the cards. **Link a card as the child of another only when it needs that card's result** or changes the same files: independent cards run at the same time.
+   - **The implementation cards,** for `lovelace`, one per issue. An issue that builds on another, or changes the same files, is a child of that one's card; the others have no parent.
+   - **"Validate the delivery on dev",** for `deming`: every criterion in the plan, checked on `dev`. A child of every implementation card.
+   - **"Validate the interface on dev",** for `eames`, when the delivery changes something the person sees on screen. A child of every implementation card, and a sibling of the other validations.
+   - **"Validate security on dev",** for `turing`, when the delivery touches data, permissions, dependencies or network. A child of every implementation card, and a sibling of the other validations.
+   - **"Open the PR to main",** for `gutenberg`, with the list of the delivery's issues. A child of every validation card.
+   - **"Publish",** for `gutenberg`, when the delivery creates or changes an environment. A child of "Open the PR to main".
 9. **Every implementation card carries:** the issue (`Issue: #N`), the goal, the document and the decisions it depends on, the checkable acceptance criteria, and the delivery instruction (branch from `dev`, PR against `dev`, request review from `deming`). Link each one to the project, so it is born with a worktree and a branch, and confirm it was. Completion contract: `local-only`.
 10. **The other cards** use the project folder as workspace (`dir:` with the absolute path).
 

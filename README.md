@@ -25,7 +25,7 @@ You talk to one agent, Bernstein. The others work through the kanban board and t
 2. **Map.** Wright decides the structure and, when there is a screen, Eames decides the layout. Bernstein builds the map and creates the issues, and Socrates critiques the map.
 3. **Your ok.** Bernstein brings you the critique and the sketch of the screen. You approve or ask for changes, in the chat.
 4. **Execution.** Lovelace implements each part and opens the PR against `dev`. The first part saves the project's documents (`docs/architecture.md` and `docs/interface.md`) together with the code. Deming reviews and merges into `dev`.
-5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery.
+5. **Validation.** With everything on `dev`, Deming, Eames and Turing check the whole delivery, at the same time.
 6. **Delivery.** Gutenberg opens the PR from `dev` to `main`, and Bernstein calls you to test and merge. When the delivery changes an environment, the PR says what will change, and Gutenberg changes it only after you authorize it.
 
 `main` is yours: no agent merges into it. `dev` belongs to the team. The full rules are in [`rules.md`](rules.md).
@@ -53,6 +53,8 @@ Works on Windows, Linux and macOS.
 5. Close and reopen the app. The ten agents show up in the list, with name, icon and description.
 
 Running `install.py` again is safe: it reapplies the personas, names, icons, models, command blocks and context compression from this folder and from `.local/models.json`. Run it again after a `git pull` or after moving the folder.
+
+**The team's skills.** Some agents carry skills learned on earlier projects, in `agents/<name>/skills/`. `install.py` only lists them. To install them, run `python tools/install.py --skills`: a skill the agent does not have is installed, and one the team delivered before and the agent left unchanged is updated. A skill the agent changed by itself is left alone, and the run says so: choose with `--replace <agent>/<skill>` to take the team's version, or `--keep-both <agent>/<skill>` to keep the agent's and add the team's as `<skill>-team`.
 
 ## Day to day
 
@@ -97,7 +99,7 @@ The agents talk to you in the language you write in.
 - **Rules of the cycle:** [`rules.md`](rules.md).
 
 - **How the agents answer you:** write it in `.local/owner.md` (create the file; it stays outside git) and install. Every agent reads it with its persona. Write only how to answer you, never the reason or any personal data.
-- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings; and, when `.local/models.json` exists, the provider, the model, the reasoning effort and, in the guardian, the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and turns off the board's automatic decomposition in your own agent. Anything else you change in the app stays. Your models survive an update only in `.local/models.json`, and how the agents answer you only in `.local/owner.md`.
+- **What an update overwrites:** `install.py` rewrites, in every agent, the persona, the command blocks, compression, the protection of instruction files, the board tool, the description, the name, the icon and the memory settings; and, when `.local/models.json` exists, the provider, the model, the reasoning effort and, in the guardian, the delegation plugin and its routes. It also removes from an agent a skill that has the same name as one of your own, and sets the board in your own agent: no automatic decomposition, no default assignee, at most three cards at a time and one per agent. With `--skills`, it also delivers the team's skills, never over one an agent changed. Anything else you change in the app stays. Your models survive an update only in `.local/models.json`, and how the agents answer you only in `.local/owner.md`.
 
 After a change, run `python tools/doctor.py`. Install with `python tools/install.py` once the change is on `main`, with the clone on `main`.
 
@@ -108,7 +110,7 @@ After a change, run `python tools/doctor.py`. Install with `python tools/install
 | Boards and cards | In the Hermes of each machine | The GitHub issues mirror every state change |
 | Chats with the agents | In the Hermes of each machine | They cannot be recovered |
 | The app's project list | In the Hermes of each machine | Recreate the project in the app, pointing to the clone |
-| The agents' skills | The ones Hermes ships, plus what each agent saved by itself. Nothing is copied from your own agent | `install.py` on the new machine; what an agent saved does not travel |
+| The agents' skills | The ones Hermes ships, plus what each agent saved by itself. Nothing is copied from your own agent | `install.py --skills` on the new machine delivers the team's skills; what an agent saved by itself does not travel |
 
 ## Known limits
 

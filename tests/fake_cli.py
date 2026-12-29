@@ -132,8 +132,11 @@ def gh(args, state):
         if "--jq" in args:
             print(pr["state"])
         else:
-            print(json.dumps({"state": pr["state"], "baseRefName": pr["base"], "headRefName": pr["head"],
-                              "title": pr.get("title", "")}))
+            shown = {"state": pr["state"], "baseRefName": pr["base"], "headRefName": pr["head"],
+                     "title": pr.get("title", "")}
+            if "body" in option(args, "--json"):
+                shown.update(body=pr.get("body", ""), comments=[{"body": c} for c in pr.get("comments", [])])
+            print(json.dumps(shown))
         return 0
     issues = state.setdefault("issues", {})
     if args[:2] == ["pr", "create"]:
@@ -196,7 +199,12 @@ def az(args, state):
         status = {"OPEN": "active", "MERGED": "completed"}.get(pr["state"], "abandoned")
         print(json.dumps({"status": status, "targetRefName": f"refs/heads/{pr['base']}",
                           "sourceRefName": f"refs/heads/{pr['head']}", "mergeStatus": pr.get("merge", "succeeded"),
-                          "title": pr.get("title", "")}))
+                          "title": pr.get("title", ""), "description": pr.get("body", "")}))
+        return 0
+    if args[:4] == ["repos", "pr", "work-item", "list"]:
+        pr = find(option(args, "--id"))
+        print(json.dumps([{"id": int(n), "fields": {"System.State": items[n]["state"]}}
+                          for n in pr.get("closes", [])]))
         return 0
     if args[:3] == ["repos", "pr", "update"]:
         pr = find(option(args, "--id"))
@@ -228,7 +236,15 @@ def az(args, state):
         print(json.dumps({"id": int(number)}))
         return 0
     if args[:3] == ["boards", "work-item", "update"]:
-        items[option(args, "--id")]["comments"].append(option(args, "--discussion"))
+        item = items[option(args, "--id")]
+        if option(args, "--state"):
+            # A process accepts only its own state names: the item says which, as the real one does.
+            if option(args, "--state") not in item.get("finished_states", ["Done"]):
+                print(f"TF401320: '{option(args, '--state')}' is not a valid state", file=sys.stderr)
+                return 1
+            item["state"] = option(args, "--state")
+        if option(args, "--discussion"):
+            item["comments"].append(option(args, "--discussion"))
         save(state)
         print("{}")
         return 0
@@ -246,6 +262,12 @@ def az(args, state):
     if args[:2] == ["devops", "invoke"]:
         route = dict(part.split("=", 1) for part in args[args.index("--route-parameters") + 1:] if "=" in part
                      and not part.startswith("--"))
+        if option(args, "--resource") == "pullRequestThreads" and option(args, "--http-method") == "GET":
+            pr = find(route["pullRequestId"])
+            threads = [{"comments": [{"content": "Policy check queued", "commentType": "system"}]}]
+            threads += [{"comments": [{"content": text, "commentType": "text"}]} for text in pr.get("comments", [])]
+            print(json.dumps({"value": threads, "count": len(threads)}))
+            return 0
         if option(args, "--resource") == "pullRequestThreads":
             sent = json.loads(Path(option(args, "--in-file")).read_text(encoding="utf-8"))
             find(route["pullRequestId"]).setdefault("comments", []).append(sent["comments"][0]["content"])
