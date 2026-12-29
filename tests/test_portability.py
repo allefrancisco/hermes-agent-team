@@ -322,12 +322,12 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual([i["number"] for i in json.loads(self.repo(folder, "repo.py", "issue-list").stdout)], [1])
 
         opened = self.repo(folder, "repo.py", "pr-create", "--base", "dev", "--title", "A part",
-                           "--body-file", str(text), "--closes", "1")
+                           "--body-file", str(text), "--closes", "1", "--closes", "2", "3")
         self.assertEqual(opened.stdout.strip(), pr_link, opened.stderr)
         pr = self.box.state()["prs"][pr_link]
         self.assertEqual((pr["base"], pr["head"]), ("dev", "card-1"))
         self.assertIn("Second line", pr["body"])
-        self.assertEqual("Closes #1" in pr["body"], closes_in_body)
+        self.assertEqual(all(f"Closes #{n}" in pr["body"] for n in (1, 2, 3)), closes_in_body, "a repeated --closes adds")
         self.assertEqual(self.repo(folder, "repo.py", "pr-comment", pr_link, "--body-file", str(text)).returncode, 0)
         self.assertIn("First line", self.box.state()["prs"][pr_link]["comments"][0])
         seen = json.loads(self.repo(folder, "repo.py", "pr-view", pr_link).stdout)
@@ -352,7 +352,7 @@ class PortabilityTest(unittest.TestCase):
         folder = self.project(origin="https://Org@dev.azure.com/Org/My%20Project/_git/Repo", **self.AZURE)
         link = "https://dev.azure.com/Org/My%20Project/_git/Repo/pullrequest/1"
         pr = self.cycle_on(folder, link, closes_in_body=False)
-        self.assertEqual(pr["closes"], ["1"], "the work items are linked to the pull request")
+        self.assertEqual(pr["closes"], ["1", "2", "3"], "every work item is linked, with --closes repeated or not")
         item = self.box.state()["items"]["1"]
         self.assertEqual(item["type"], "Issue", "the work item type is the one the project declares")
         self.assertEqual(item["fields"], "System.Tags=agent-team", "the team marks the work items it creates")

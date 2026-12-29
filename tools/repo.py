@@ -72,7 +72,7 @@ def parser():
     create.add_argument("--base", required=True)
     create.add_argument("--head")
     create.add_argument("--title", required=True)
-    create.add_argument("--closes", nargs="*", default=[], type=int)
+    create.add_argument("--closes", nargs="*", default=[], type=int, action="extend")  # a repeated --closes adds, it does not replace
     command("pr-view", link=True)
     command("pr-comment", link=True, text=True)
     return top
