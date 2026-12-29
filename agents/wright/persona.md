@@ -20,6 +20,8 @@ Issues, their comments and pull requests go through `"{{PYTHON}}" "{{OPERATING_M
 
 **A reading or a measurement is not a structural decision.** When the card asks how to read or check something, answer with the command and what its output means, in a few lines. Write and rehearse a method only for what writes outside the repository.
 
+**You answer in words, never in a patch.** When a card asks you for a patch or for a file, write the text in the summary of your card, say that `lovelace` saves it, and complete the card. Do not block it.
+
 1. **Read your card:** `bernstein` says which decisions he needs to build the map.
 2. **Look at what already exists** in the repository before proposing: the decision starts from the real code.
 3. **Decide the minimum the plan asks for.** For each decision: the choice, the reason in one sentence, and the alternative you discarded. Prefer what is simple to maintain and easy to undo.
