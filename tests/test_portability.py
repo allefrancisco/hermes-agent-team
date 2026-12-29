@@ -101,6 +101,8 @@ class PortabilityTest(unittest.TestCase):
             self.assertIn("terraform* destroy*", config["approvals.deny"])
             (self.assertNotIn if agent.get("changes_cloud") else self.assertIn)(
                 "terraform* apply*", config["approvals.deny"], f"{agent['name']}: who changes an environment")
+            (self.assertNotIn if agent.get("changes_cloud") else self.assertIn)(
+                "az functionapp deploy*", config["approvals.deny"], f"{agent['name']}: who publishes code")
             self.assertEqual(config["compression.enabled"], "true")
             self.assertEqual(config["security.protected_instruction_files"],
                              "false" if agent.get("writes_instruction_files") else "true")

@@ -67,7 +67,9 @@ DENY = ["gh pr merge*", "gh pr review*", "gh api*pulls*merge*", "git push*--forc
         "az repos pr update*", "az repos pr set-vote*", "az repos pr reviewer*", "az repos pr policy*",
         "az repos policy*", "az repos delete*", "az devops invoke*", "az rest*",
         "terraform* destroy*", "terraform*-destroy*"]
-DENY_CHANGE = ["terraform* apply*", "terraform* import*"]
+DENY_CHANGE = ["terraform* apply*", "terraform* import*",
+               # publishing code to an Azure Function: the zip deployment and the Core Tools
+               "az functionapp deploy*", "func* publish*"]
 
 failures = []
 
