@@ -38,7 +38,7 @@ The message is public. `Request` quotes the owner's words without anything perso
 | `tools/repo.py` | The agents' one door to issues and pull requests, the same on every host |
 | `tools/project.py` | Reads the section each project declares and compares it with the machine |
 | `tests/` | The portability proof: the scripts running against a fake Hermes and a fake GitHub |
-| `.github/workflows/` | Continuous integration: `secrets` runs Gitleaks over the whole history on every push and every PR; `portability` runs `doctor` and the tests on Windows, Linux and macOS, and `trivy` looks for misconfiguration and secrets in the files, on every PR to `main` and on demand. Linux and Windows are required on `main`; macOS runs and does not hold the merge |
+| `.github/workflows/` | Continuous integration: `secrets` runs Gitleaks over the whole history on every push and every PR; `portability` runs `doctor` and the tests on Windows, Linux and macOS on every PR to `main` and on demand. Linux and Windows are required on `main`; macOS runs and does not hold the merge |
 
 ## Rules of this folder
 
@@ -91,6 +91,5 @@ The message is public. `Request` quotes the owner's words without anything perso
 | `install.py` setting each agent's provider and the guardian's delegation routes | Tested on every PR to `main`, against a fake Hermes |
 | A subagent on each of the guardian's two routes, `simple` and `deep` | Ran on a real Hermes, in a scratch profile: one task per route, each result naming its route |
 | This folder on `dev` and `main`: `main` refusing a direct push, the required checks holding the PR, macOS not holding the merge | Not tested |
-| Trivy on configuration and secrets | Not tested: the image tag exists; the first run is the PR that adds it |
 
 Update this table when a piece is proven or breaks.

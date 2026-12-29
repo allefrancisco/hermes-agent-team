@@ -126,7 +126,7 @@ After a change, run `python tools/doctor.py`. Install with `python tools/install
 | `dev` | The work in progress | A direct push, after the owner's ok on the diff |
 | `main` | What is approved and installed | Only a PR from `dev`. A direct push is refused |
 
-- **Checks.** `secrets` (Gitleaks) runs on every push and every PR. On the PR to `main`, `portability` runs `doctor` and the tests on Linux, Windows and macOS, and `trivy` looks at configuration and secrets. Linux and Windows must pass; macOS runs but does not hold the merge, because GitHub often has no macOS machine for it.
+- **Checks.** `secrets` (Gitleaks) runs on every push and every PR. On the PR to `main`, `portability` runs `doctor` and the tests on Linux, Windows and macOS. Linux and Windows must pass; macOS runs but does not hold the merge, because GitHub often has no macOS machine for it.
 - **Proof in the PR.** The description of the PR to `main` says which commands ran, what they returned, and what is still not proven.
 - **Install from `main` only.** Keep your clone on `main` when you run `python tools/install.py`. A clone on `dev` or on a branch installs work nobody approved yet.
 - **Who changes this folder.** A session in this folder, the guardian, under the contract in [`AGENTS.md`](AGENTS.md).
