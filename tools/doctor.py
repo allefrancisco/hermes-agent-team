@@ -4,16 +4,17 @@
 Usage:
   python tools/doctor.py
 
-Checks the team (agents/team.json — model, provider and the delegation routes —,
-each agent's persona and icon) and the portability rules, which hold for Windows,
-Linux and macOS:
+Checks the team (agents/team.json — each agent's level and who delegates —, each
+agent's persona and icon), the models file of this machine (.local/models.json,
+when there is one) and the example in templates/, and the portability rules,
+which hold for Windows, Linux and macOS:
   - no file carries a machine path, a private name or "~/";
   - no shell script: a script is Python, standard library only;
   - no script calls the shell or builds a command with a fixed Python name;
   - file names have no space, no accent and no duplicate that differs only in case;
   - every text file is UTF-8.
 The proof that the scripts run on the three systems is the tests/ folder,
-which continuous integration runs on every push. Only the rules that can be
+which continuous integration runs on every PR to main. Only the rules that can be
 checked by reading the files live here.
 It also reads the message of every commit not pushed yet, for a private name or
 a machine path. Where the team is installed on this machine, it also checks that no agent
@@ -22,11 +23,12 @@ Exit 0: all good. Exit 1: there are findings, listed on screen.
 """
 
 import ast
+import json
 import py_compile
 import re
 import sys
 
-from common import ROOT, copied_memory, copied_skills, profile_dir, run, team
+from common import LEVELS, ROOT, copied_memory, copied_skills, model_findings, profile_dir, read_models, run, team
 
 KNOWN_MARKS = {"{{OPERATING_MODEL}}", "{{PYTHON}}"}
 MACHINE_PATH = re.compile(r"/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\", re.IGNORECASE)
@@ -56,31 +58,30 @@ def private_names():
             if line.strip() and not line.startswith("#")]
 
 
-def check_delegation(agent):
-    """The routes an agent picks a subagent's model from: a named model per kind of task."""
-    block = agent.get("delegation")
-    if not block:
-        return
-    name = agent["name"]
-    options = [option for option in block.get("options") or [] if isinstance(option, dict)]
-    if block.get("backend") != "model_map":
-        findings.append(f"team.json: {name} delegation backend '{block.get('backend')}' is not model_map")
-    if not options:
-        findings.append(f"team.json: {name} has delegation routes without options")
-    for option in options:
-        for key in ("name", "description", "provider", "model"):
-            if not option.get(key):
-                findings.append(f"team.json: {name} has a delegation option without '{key}'")
-    if block.get("default") not in [option.get("name") for option in options]:
-        findings.append(f"team.json: {name} delegation default is not one of its options")
+def check_models():
+    """The model of each level is personal and stays outside git; the example shows the format."""
+    names = [agent["name"] for agent in team()]
+    example = ROOT / "templates" / "models.example.json"
+    try:
+        found = model_findings(json.loads(example.read_text(encoding="utf-8")), names)
+    except (OSError, ValueError) as error:
+        found = [str(error)]
+    findings.extend(f"templates/models.example.json: {problem}" for problem in found)
+    _, found = read_models()
+    findings.extend(f".local/models.json: {problem}" for problem in found)
 
 
 def check_team():
     for agent in team():
         folder = ROOT / "agents" / agent["name"]
-        for key in ("name", "display", "model", "provider", "description"):
+        for key in ("name", "display", "level", "description"):
             if not agent.get(key):
                 findings.append(f"team.json: {agent.get('name', '?')} has no '{key}'")
+        if agent.get("level") and agent["level"] not in LEVELS:
+            findings.append(f"team.json: {agent['name']} level '{agent['level']}' is not one of {', '.join(LEVELS)}")
+        for key in ("model", "provider", "delegation"):
+            if key in agent:
+                findings.append(f"team.json: {agent['name']} names '{key}'; it belongs in .local/models.json")
         if not re.match(r"^[a-z][a-z0-9]*$", agent["name"]):
             findings.append(f"team.json: '{agent['name']}' must be lowercase letters and digits only")
         if not (folder / "persona.md").is_file():
@@ -91,11 +92,10 @@ def check_team():
         marks = set(re.findall(r"\{\{[A-Z_]+\}\}", (folder / "persona.md").read_text(encoding="utf-8")))
         for mark in sorted(marks - KNOWN_MARKS):
             findings.append(f"{agent['name']}: unknown mark {mark} in the persona")
-        check_delegation(agent)
     if sum(1 for a in team() if a.get("merges_dev")) != 1:
         findings.append("team.json: exactly one agent must have merges_dev")
-    if sum(1 for a in team() if a.get("delegation")) != 1:
-        findings.append("team.json: exactly one agent must have delegation routes")
+    if sum(1 for a in team() if a.get("delegates")) != 1:
+        findings.append("team.json: exactly one agent must have delegates")
 
 
 def check_python(rel, path):
@@ -208,6 +208,7 @@ def main():
         print(__doc__)
         sys.exit(0 if sys.argv[1] in ("-h", "--help") else 1)
     check_team()
+    check_models()
     check_files()
     check_messages()
     check_installed()
