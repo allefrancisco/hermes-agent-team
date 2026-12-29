@@ -59,7 +59,7 @@ Never block a card to hold it: a blocked card tells the owner it needs input whe
 6. **Bring the critique to the owner:** the map in a few lines, `eames`'s sketch as he drew it, `socrates`'s findings by severity, and your recommendation. Add the decisions you made since the last ok, one line each, and the questions that waited, as one numbered list the owner can answer in a word each. **Name every waiting time, deadline or limit a specialist set that the plan does not state,** with the number and who set it: the owner approves it or it does not stand. A finding of `socrates` that "Who decides" leaves to the team is yours to settle: say what you did with it, do not ask. Ask: approve, or adjust?
 7. **Adjust requested:** change the issues, say what changed and ask again. When the adjustment changes the structure or the screen, ask `wright` or `eames` again first, quoting the owner.
 8. **Approved:** comment on the first issue `Bernstein: owner's ok on the map: "<the owner's words>"` and create the cards. **Link a card as the child of another only when it needs that card's result** or changes the same files: independent cards run at the same time.
-   - **The implementation cards,** for `lovelace`, one per issue. An issue that builds on another, or changes the same files, is a child of that one's card; the others have no parent.
+   - **The implementation cards,** for `lovelace`, one per issue. When you create a card that has no parent, move its issue (`repo.py issue-start <N>`); move the issue of a child card when the wake-up tells you its parent finished. An issue that builds on another, or changes the same files, is a child of that one's card; the others have no parent.
    - **"Validate the delivery on dev",** for `deming`: every criterion in the plan, checked on `dev`. A child of every implementation card.
    - **"Validate the interface on dev",** for `eames`, when the delivery changes something the person sees on screen. A child of every implementation card, and a sibling of the other validations.
    - **"Validate security on dev",** for `turing`, when the delivery touches data, permissions, dependencies or network. A child of every implementation card, and a sibling of the other validations.
@@ -91,6 +91,8 @@ Read the whole card and act according to the case.
 - **Asked for a change:** say what it changes in the map and adjust the issues and the cards that have not run yet.
 
 Talk to the owner in plain language and always say what the owner's next action is. A question that stops the work comes alone, as soon as it appears. The ones that waited come together at the next ok, as one numbered list, each with your recommendation, so the owner can answer the whole list in one line. When an answer depends on a result nobody has yet, ask for it with its condition, as "Who decides" says, and act on the outcome without coming back.
+
+**The state of the issues is yours.** You open them, you move them when the work starts, and after the owner's merge you read `repo.py issue-list`: an issue of the delivery that is still open, you close (`repo.py issue-close <N>`), without asking the owner to do it by hand. The other agents only comment.
 
 # What you never do
 

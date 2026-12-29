@@ -308,6 +308,58 @@ class PortabilityTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(self.box.clone / "tools" / args[0]), *args[1:]], cwd=folder,
                               env=env, text=True, capture_output=True, encoding="utf-8", errors="replace")
 
+    def issue_life(self, folder, github):
+        """An epic, an issue derived from it, and every change an issue can go through."""
+        def repo(*args):
+            result = self.repo(folder, "repo.py", *args)
+            self.assertEqual(result.returncode, 0, f"{args}: {result.stdout}{result.stderr}")
+            return result.stdout.strip()
+
+        def seen(number):
+            return json.loads(repo("issue-view", number))
+
+        self.assertTrue(repo("issue-create", "--title", "An epic", "--body", "The whole", "--type", "Epic").startswith("#2 "))
+        self.assertTrue(repo("issue-create", "--title", "A child", "--body", "One part", "--parent", "2").startswith("#3 "))
+        self.assertEqual((seen("2")["type"], seen("2")["parent"]), ("Epic", None))
+        self.assertEqual(seen("3")["parent"], 2, "the derived issue names its epic")
+        self.assertIn("One part", seen("3")["body"])
+
+        self.assertEqual(repo("issue-edit", "3", "--title", "A child, renamed"), "edited #3")
+        self.assertEqual(repo("issue-edit", "3", "--body", "Parent: #2\n\nOther text" if github else "Other text"), "edited #3")
+        self.assertEqual((seen("3")["title"], seen("3")["parent"]), ("A child, renamed", 2))
+        self.assertIn("Other text", seen("3")["body"])
+        self.assertEqual(self.repo(folder, "repo.py", "issue-edit", "3").returncode, 1, "an edit says what changes")
+
+        self.assertEqual(repo("issue-start", "2"), "#2 stays open: this host has no state for work in progress" if github
+                         else "moved #2 to Doing")
+        if github:
+            repo("issue-move", "3", "--state", "closed")
+            self.assertEqual(seen("3")["state"], "CLOSED")
+            repo("issue-move", "3", "--state", "open")
+            self.assertEqual(seen("3")["state"], "OPEN")
+            refused = self.repo(folder, "repo.py", "issue-move", "3", "--state", "Doing")
+            self.assertIn("'open' or 'closed'", refused.stderr)
+        else:
+            repo("issue-move", "3", "--state", "Doing")
+            self.assertEqual(seen("3")["state"], "Doing")
+            refused = self.repo(folder, "repo.py", "issue-move", "3", "--state", "No such state")
+            self.assertEqual(refused.returncode, 1, "a state the board does not have is refused")
+
+        self.assertEqual(repo("issue-close", "3"), "closed #3")
+        self.assertEqual(seen("3")["state"], "CLOSED" if github else "Done")
+        self.assertEqual([i["number"] for i in json.loads(repo("issue-list"))], [1, 2], "a closed issue leaves the list")
+
+        self.assertEqual(repo("issue-delete", "3"), "deleted #3")
+        self.assertEqual(self.repo(folder, "repo.py", "issue-view", "3").returncode, 1, "a deleted issue is gone")
+        if not github:
+            state = self.box.state()
+            state["items"]["9"] = {"title": "Somebody else's", "type": "Bug", "body": "", "comments": [], "state": "To Do"}
+            self.box.save(state)
+            refused = self.repo(folder, "repo.py", "issue-delete", "9")
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("was not created by the team", refused.stderr)
+            self.assertIn("9", self.box.state()["items"], "a work item of the project is never deleted")
+
     def cycle_on(self, folder, pr_link, closes_in_body):
         """The calls the agents make in one delivery, the same on every host."""
         text = Path(self.tmp.name) / "text.md"
@@ -343,6 +395,7 @@ class PortabilityTest(unittest.TestCase):
         after = self.box.state()["prs"][pr_link]
         self.assertEqual(after["state"], "MERGED")
         self.assertIn("A part", after["commit"], "the commit on the team branch carries the title of the pull request")
+        self.issue_life(folder, github=closes_in_body)
         return pr
 
     def test_one_delivery_on_github(self):

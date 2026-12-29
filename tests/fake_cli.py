@@ -163,13 +163,32 @@ def gh(args, state):
         issues[args[2]]["comments"].append(Path(option(args, "--body-file")).read_text(encoding="utf-8"))
         save(state)
         return 0
+    if args[:2] == ["issue", "edit"]:
+        if option(args, "--title"):
+            issues[args[2]]["title"] = option(args, "--title")
+        if option(args, "--body-file"):
+            issues[args[2]]["body"] = Path(option(args, "--body-file")).read_text(encoding="utf-8")
+        save(state)
+        return 0
+    if args[:2] in (["issue", "close"], ["issue", "reopen"]):
+        issues[args[2]]["state"] = "CLOSED" if args[1] == "close" else "OPEN"
+        save(state)
+        return 0
+    if args[:2] == ["issue", "delete"]:
+        if "--yes" not in args:
+            print("gh would ask a person here", file=sys.stderr)
+            return 1
+        del issues[args[2]]
+        save(state)
+        return 0
     if args[:2] == ["issue", "view"]:
         issue = issues[args[2]]
         print(json.dumps({"number": int(args[2]), "title": issue["title"], "state": issue["state"],
                           "body": issue["body"], "comments": [{"body": text} for text in issue["comments"]]}))
         return 0
     if args[:2] == ["issue", "list"]:
-        print(json.dumps([{"number": int(n), "title": i["title"], "state": i["state"]} for n, i in issues.items()]))
+        print(json.dumps([{"number": int(n), "title": i["title"], "state": i["state"]} for n, i in issues.items()
+                          if option(args, "--state") != "open" or i["state"] == "OPEN"]))
         return 0
     if args[:2] == ["pr", "merge"]:
         state["prs"][args[2]].update(state="MERGED", commit=option(args, "--subject"))
@@ -239,19 +258,41 @@ def az(args, state):
         item = items[option(args, "--id")]
         if option(args, "--state"):
             # A process accepts only its own state names: the item says which, as the real one does.
-            if option(args, "--state") not in item.get("finished_states", ["Done"]):
+            if option(args, "--state") not in ["To Do", "Doing"] + item.get("finished_states", ["Done"]):
                 print(f"TF401320: '{option(args, '--state')}' is not a valid state", file=sys.stderr)
                 return 1
             item["state"] = option(args, "--state")
         if option(args, "--discussion"):
             item["comments"].append(option(args, "--discussion"))
+        if option(args, "--title"):
+            item["title"] = option(args, "--title")
+        if option(args, "--description"):
+            item["body"] = option(args, "--description")
+        save(state)
+        print("{}")
+        return 0
+    if args[:4] == ["boards", "work-item", "relation", "add"]:
+        items[option(args, "--id")][option(args, "--relation-type")] = int(option(args, "--target-id"))
+        save(state)
+        print("{}")
+        return 0
+    if args[:3] == ["boards", "work-item", "delete"]:
+        if "--yes" not in args or "--destroy" in args:
+            print("the fake az deletes only with --yes and never destroys", file=sys.stderr)
+            return 1
+        del items[option(args, "--id")]
         save(state)
         print("{}")
         return 0
     if args[:3] == ["boards", "work-item", "show"]:
         item = items[option(args, "--id")]
-        print(json.dumps({"fields": {"System.Title": item["title"], "System.State": item["state"],
-                                     "System.Description": item["body"]}}))
+        fields = {"System.Title": item["title"], "System.State": item["state"],
+                  "System.Description": item["body"], "System.WorkItemType": item.get("type", "")}
+        if "System.Tags=" in item.get("fields", ""):
+            fields["System.Tags"] = item["fields"].split("System.Tags=")[1]
+        if "parent" in item:  # the real az sends this field only when there is a parent
+            fields["System.Parent"] = item["parent"]
+        print(json.dumps({"fields": fields}))
         return 0
     if args[:2] == ["boards", "query"]:
         rows = [{"id": int(n), "fields": {"System.Title": i["title"], "System.State": i["state"]}}
