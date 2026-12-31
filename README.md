@@ -89,7 +89,7 @@ The agents talk to you in the language you write in.
 ## Adapt
 
 - **Models:** each agent in [`agents/team.json`](agents/team.json) has a level. `deep` is for judgement: Jobs, Bernstein, Socrates, Wright, Deming, Turing and Hammurabi. `standard` is for execution: Lovelace, Eames and Gutenberg. Which model each level runs on is yours, in `.local/models.json` (outside git), copied from [`templates/models.example.json`](templates/models.example.json):
-  - `levels`: the `provider`, `model` and, optionally, `reasoning_effort` of `deep` and `standard`. Give `deep` your strongest model.
+  - `levels`: the `provider`, `model` and, optionally, `reasoning_effort` of `deep` and `standard`. Give `deep` a model with good judgement, at medium effort: it does not have to be your strongest. A stronger model or a higher effort costs time on every card, and tends to test and elaborate more than the work asks for. Raise one of them only for the agent whose work came out wrong.
   - `agents` (optional): an agent that runs on something other than its level, with only the keys that differ.
   - `delegation` (optional): the routes Hammurabi can give a subagent, `simple` and `deep`, each with its provider and model. With it, `install.py` installs the official `advanced-delegation` plugin in his profile; without it, his subagents run on his own model. If you do not want routes, delete the `delegation` block.
   - Replace every value in `<...>` with your own: `install.py` and `doctor` refuse a file that still has one.

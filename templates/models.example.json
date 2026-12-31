@@ -2,8 +2,8 @@
   "levels": {
     "deep": {
       "provider": "<your provider>",
-      "model": "<your strongest model>",
-      "reasoning_effort": "high"
+      "model": "<a model with good judgement>",
+      "reasoning_effort": "medium"
     },
     "standard": {
       "provider": "<your provider>",
